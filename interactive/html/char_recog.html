@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Character recognition · HDC demo</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="../index.html">← all demos</a>
+    <nav class="tabs">
+      <a href="dollar_of_mexico.html">Dollar of Mexico</a>
+      <a href="hdc_addition.html">Addition</a>
+      <a href="char_recog.html" class="active">Characters</a>
+      <span>Languages</span>
+      <span>Resonators</span>
+    </nav>
+    <h1>Character recognition</h1>
+    <p>Teach HDC the 26 letters from tiny 7 × 5 pixel images, then flip pixels or draw your own letter and watch what it recognises.</p>
+  </header>
+
+  <main>
+    <div class="sticky">
+      <div class="controls">
+        <div class="control">
+          <label>Dimension D: <output>1,024</output></label>
+          <p class="note" style="margin:0">Strips show the first 32 bits of each HV (20 on phones). Dark = 1, light = 0.</p>
+        </div>
+        <div class="control">
+          <label for="reseed">Random seed: <output id="seedOut"></output></label>
+          <button id="reseed" class="secondary" type="button">New random vectors and retrain</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="step intro">
+      <h2>What you will see</h2>
+      <ul>
+        <li>Each letter is a 7 × 5 image: 35 black-or-white pixels.</li>
+        <li>Each pixel is bound to its position, and the 35 pixels are bundled into one HV.</li>
+        <li>Training is just encoding each of the 26 letters once: it takes milliseconds.</li>
+        <li>Flip pixels or draw your own letter, and see which letter it is closest to.</li>
+      </ul>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">1</span>The data set: 26 letters</h2>
+      <p>One 7 × 5 image per letter, from the hypercorex character recognition example. Tap a letter to select it.</p>
+      <div id="letters" class="letters"></div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">2</span>Encode a letter into one HV</h2>
+      <p>The item memory holds two VALUE vectors (white pixel, black pixel) and 35 POSITION vectors, one per pixel. Each pixel binds its value to its position; then all 35 are bundled.</p>
+      <div class="formula" id="encFormula"></div>
+      <div id="encoding"></div>
+      <p class="note">Bundling: a bit of the letter HV is 1 when at least 17 of the 35 pixel vectors have a 1 there (as in hypercorex).</p>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">3</span>Training: one class HV per letter</h2>
+      <p>Encode each clean letter once and store it in the associative memory. That is the whole training.</p>
+      <div class="band" id="trainInfo"></div>
+      <div id="am" style="margin-top:10px"></div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">4</span>Play: flip pixels or draw your own</h2>
+      <p>Tap pixels to flip them. Changed pixels get an orange border. The HV is re-encoded and compared with all 26 letters after every tap.</p>
+      <div class="play">
+        <div>
+          <div id="canvasGrid" class="pixgrid big"></div>
+          <div class="presets" style="margin-top:12px">
+            <button type="button" class="secondary" id="reset">Reset letter</button>
+            <button type="button" class="secondary" id="randflip">Flip a random pixel</button>
+            <button type="button" class="secondary" id="clearAll">Clear: draw your own</button>
+          </div>
+          <p class="note" id="flipCount"></p>
+        </div>
+        <div>
+          <div id="queryVec"></div>
+          <p style="margin:6px 0 4px"><strong>Closest letters</strong> (Hamming ÷ D, lower = more similar; dashed line = 0.5):</p>
+          <div class="bars" id="bars"></div>
+          <div class="band answer" id="answer"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">5</span>Why does it work?</h2>
+      <p>Each pixel keeps its own position vector, so two images that share most of their pixels share most of their bundled pieces. Their HVs end up close together.</p>
+      <p>That is why G, O and D are close neighbours: they differ by only a couple of pixels. Flip those pixels and the prediction moves to the neighbour.</p>
+      <p>With a few random flips the right letter usually still wins (about 94% of the time with 4 flipped pixels at D = 1,024). The errors are graceful: the guess is a letter that looks alike.</p>
+    </section>
+  </main>
+
+  <footer>
+    Based on hypercorex hdc_exp/char_recog.py · KU Leuven, MICAS ·
+    <a href="https://github.com/KULeuven-MICAS/hdc-demo">source on GitHub</a>
+  </footer>
+
+  <script src="../js/hdc.js"></script>
+  <script src="../js/char_data.js"></script>
+  <script src="../js/char_recog.js"></script>
+</body>
+</html>
