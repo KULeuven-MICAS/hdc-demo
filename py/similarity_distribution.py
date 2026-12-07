@@ -17,7 +17,7 @@ import numpy as np
 INK, PRI, SKY, PALE, NAVY = "#15243B", "#1E5AA8", "#5B9BD5", "#A9C7EA", "#0F2A4A"
 
 DIMS = [(100, PALE), (1_000, SKY), (10_000, PRI)]
-LABELS = {100: (0.30, 6), 1_000: (0.30, 15), 10_000: (0.30, 32)}  # label positions (x, y)
+LABELS = {100: (0.25, 6), 1_000: (0.25, 15), 10_000: (0.25, 32)}  # label positions (x, y)
 OUT = Path(__file__).resolve().parent.parent / "img" / "similarity_distribution.png"
 
 
@@ -42,7 +42,7 @@ def main():
         # label to the right of each curve, with a short leader line
         lx, ly = LABELS[d]
         px = 1.2 * s
-        ax.annotate(f"D = {d:,}    ±{3 * s:.2f}", xy=(px, gaussian(px, s)), xytext=(lx, ly),
+        ax.annotate(f"D = {d:,}", xy=(px, gaussian(px, s)), xytext=(lx, ly),
                     fontsize=15, fontweight="bold", color=INK, va="center",
                     arrowprops=dict(arrowstyle="-", color=INK, lw=1, shrinkA=3, shrinkB=2))
 
