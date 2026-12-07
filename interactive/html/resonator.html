@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resonator networks (advanced) · HDC demo</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="../index.html">← all demos</a>
+    <nav class="tabs">
+      <a href="dollar_of_mexico.html">Dollar of Mexico</a>
+      <a href="hdc_addition.html">Addition</a>
+      <a href="char_recog.html">Characters</a>
+      <a href="lang_recog.html">Languages</a>
+      <a href="resonator.html" class="active">Resonators (advanced)</a>
+    </nav>
+    <h1>Resonator networks: reading a scene back out</h1>
+    <p>A whole scene is stored in one vector. A resonator network finds which objects are in it, without trying every combination.</p>
+  </header>
+
+  <main>
+    <div class="sticky">
+      <div class="controls">
+        <div class="control">
+          <label>Dimension N: <output>1,000</output></label>
+          <p class="note" style="margin:0">Bipolar vectors (+1/−1): binding is element-wise multiplication.</p>
+        </div>
+        <div class="control">
+          <label for="reseed">Random seed: <output id="seedOut"></output></label>
+          <button id="reseed" class="secondary" type="button">New random codebooks</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="step intro">
+      <h2>What you will see</h2>
+      <ul>
+        <li>An object is a colour × a digit × a row × a column, bound into one vector.</li>
+        <li>A scene with up to 3 objects is the sum of their vectors: one vector for the whole picture.</li>
+        <li>Reading it back means <em>factoring</em> that vector: which colour, digit, row and column?</li>
+        <li>The resonator guesses all four factors at once and refines them until they agree.</li>
+        <li>Each found object is subtracted (“explained away”) and the search starts again.</li>
+      </ul>
+      <p class="note" style="margin:8px 0 0">This demo uses bipolar vectors (MAP), as in the paper. It is the same algebra as the binary demos: 0 ↔ +1, 1 ↔ −1, and XOR becomes multiplication.</p>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">1</span>Build a scene</h2>
+      <p>Pick a colour and a digit, then tap a cell to place it (tap again to remove). Up to 3 objects.</p>
+      <div class="sceneedit">
+        <div id="scene" class="scene"></div>
+        <div>
+          <div class="control"><label>Colour</label><div id="colorPick" class="picker"></div></div>
+          <div class="control" style="margin-top:10px"><label>Digit</label><div id="digitPick" class="picker"></div></div>
+          <div class="presets" style="margin-top:14px">
+            <button type="button" class="secondary" id="paper">Paper’s example</button>
+            <button type="button" class="secondary" id="randomScene">Random scene</button>
+            <button type="button" class="secondary" id="clearScene">Clear</button>
+          </div>
+        </div>
+      </div>
+      <p class="note" id="sceneText"></p>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">2</span>The whole scene is one vector</h2>
+      <div class="formula">s = Σ over objects of  colour × digit × row × column</div>
+      <p>7 colours × 10 digits × 3 rows × 3 columns = 630 possible objects, and about 250 million possible scenes with 1 to 3 objects. All of them fit in one vector of 1,000 numbers.</p>
+      <canvas id="svec" class="svec"></canvas>
+      <p class="note" id="svecNote"></p>
+      <div class="control" style="margin-top:8px">
+        <label for="noise">Noise: <output id="noiseOut"></output></label>
+        <input id="noise" type="range" min="50" max="100" step="1" value="100">
+        <p class="note" style="margin:2px 0 0">Imitates an imperfect perception front-end: random noise is mixed in until the noisy vector has this similarity to the clean one. In the paper a neural network produced s from the image, with similar errors.</p>
+      </div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">3</span>Run the resonator</h2>
+      <p>Each heat map row is one codevector; each column is one update of that factor. Dark = the current guess is similar to that codevector. A gap marks the start of the next object, after the previous one was explained away.</p>
+      <div class="presets stepper">
+        <button type="button" class="secondary" id="step">Step (one factor)</button>
+        <button type="button" class="secondary" id="iterate">Iterate (all four)</button>
+        <button type="button" id="play">▶ Play</button>
+        <button type="button" class="secondary" id="restart">Restart</button>
+      </div>
+      <p class="note" id="iterInfo"></p>
+      <div id="heatmaps" class="heatmaps"></div>
+      <div class="band answer" id="status" style="margin-top:12px"></div>
+      <ol id="foundList" class="found"></ol>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">4</span>Why does it work?</h2>
+      <p>To find the colour, multiply s by the current guesses of the other three factors. If those guesses are right, they cancel out of the matching object (x × x = 1) and its colour is left over; everything else looks like noise.</p>
+      <div class="formula">colour ← clean-up( s × digit-guess × row-guess × column-guess )</div>
+      <p>Clean-up projects the result onto the colour codebook: the new guess is a weighted mix of the 7 colours, then made ±1 again. The same is done for the digit, row and column, one after another.</p>
+      <p>At the start every guess is the superposition of its whole codebook, so all 630 combinations are tried at once. Each round the guesses get a little better, and better guesses make the next round cleaner. That feedback is the “resonance”.</p>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">5</span>Make it harder</h2>
+      <p>Random scenes with bigger grids, more objects, smaller N or more noise. Each run tests 20 random scenes and counts how often <em>all</em> objects are found.</p>
+      <div class="controls">
+        <div class="control"><label for="hN">Dimension N: <output id="hNOut"></output></label>
+          <select id="hN"><option>250</option><option>500</option><option selected>1000</option><option>2000</option></select></div>
+        <div class="control"><label for="hGrid">Grid: <output id="hGridOut"></output></label>
+          <select id="hGrid"><option selected>3</option><option>5</option><option>7</option><option>9</option></select></div>
+        <div class="control"><label for="hObj">Objects per scene: <output id="hObjOut"></output></label>
+          <input id="hObj" type="range" min="1" max="5" step="1" value="3"></div>
+        <div class="control"><label for="hNoise">Similarity to the clean scene: <output id="hNoiseOut"></output></label>
+          <input id="hNoise" type="range" min="50" max="100" step="5" value="100"></div>
+      </div>
+      <p>Possible objects: <strong id="hSpace"></strong> (7 colours × 10 digits × rows × columns)</p>
+      <div class="presets"><button type="button" id="hRun">Run 20 random scenes</button></div>
+      <div class="tablewrap">
+        <table class="results">
+          <thead><tr><th>N</th><th>Grid</th><th>Objects</th><th>Similarity</th><th>Possible objects</th><th>All found</th><th>Iterations</th></tr></thead>
+          <tbody id="hResults"></tbody>
+        </table>
+      </div>
+      <p class="note">Every run is added to the table, so you can compare settings. The resonator breaks down once the search space gets too big for N: its capacity grows with N², so a bigger N buys a lot.</p>
+    </section>
+  </main>
+
+  <footer>
+    After E. P. Frady, S. J. Kent, B. A. Olshausen and F. T. Sommer, “Resonator Networks, 1”, Neural Computation 32, 2020 ·
+    <a href="https://github.com/KULeuven-MICAS/hdc-demo">source on GitHub</a>
+  </footer>
+
+  <script src="../js/hdc.js"></script>
+  <script src="../js/resonator.js"></script>
+</body>
+</html>

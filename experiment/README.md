@@ -57,3 +57,17 @@ Binary HDC, D = 8,192, letter 4-grams (rho^k shift per place, XOR bind), random 
 Test accuracy: **96.4%** on 20,979 test sentences (21 languages); lowest are Czech (85.7%) and
 Slovak (86.1%), which are mostly confused with each other. Of the 105 demo sentences, 102 are
 correct (misses: Czech->Slovak, Slovak->Czech, Swedish->Danish).
+
+## resonator_scene.py: resonator network on a symbolic scene
+
+MAP (bipolar) vectors, 4 factors (7 colours, 10 digits, rows, columns), up to 3 objects per scene,
+explain-away after each object. Starting from the raw superposition of each codebook and updating
+the factors one after another matters: thresholding the start, or updating all factors at once,
+drops 3-object accuracy at N = 1,000 from 100% to 25-95%.
+
+| setting (3 objects unless noted) | all objects found |
+|---|---|
+| 3 x 3 grid, N = 1,000 (1, 2 or 3 objects) | 100% (about 3 iterations) |
+| 3 x 3 grid, N = 500 / 250 | 88% / 45% |
+| noise: similarity 0.9 / 0.7 / 0.5, N = 1,000 | 92% / 42% / 5% |
+| 5 x 5 / 7 x 7 / 9 x 9 grid, N = 1,000 | 67% / 33% / 23% |
