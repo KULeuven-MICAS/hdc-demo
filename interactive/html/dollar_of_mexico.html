@@ -18,7 +18,14 @@
       <div class="controls">
         <div class="control">
           <label for="dim">Dimension D: <output id="dimOut"></output></label>
-          <input id="dim" type="range" min="0" max="7" step="1" value="6">
+          <input id="dim" type="range" min="0" max="7" step="1" value="4">
+        </div>
+        <div class="control">
+          <label for="view">Draw the vectors as</label>
+          <select id="view">
+            <option value="tiles" selected>all bits, as tiles (D ≤ 1,024)</option>
+            <option value="strips">first bits only, as strips (any D)</option>
+          </select>
         </div>
         <div class="control">
           <label for="seed">Random seed: <output id="seedOut"></output></label>
@@ -30,7 +37,7 @@
     <section class="step">
       <h2><span class="num">1</span>Item memory: one random HV per symbol</h2>
       <p>Every role and every value gets its own random binary hypervector. Random HVs are pseudo-orthogonal: any two of them differ in about half of their bits.</p>
-      <p class="note">Only the first <span class="nshow"></span> of the D bits are drawn. Dark = 1, light = 0.</p>
+      <p class="note" id="drawNote"></p>
       <div id="items"></div>
     </section>
 

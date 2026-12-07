@@ -118,5 +118,38 @@
     for (let k = 0; k < n; k++) el.children[k].className = bit(v, k) ? "on" : "";
   }
 
-  global.HDC = { rng, hashSeed, random, bind, majority3, bundle, hamming, flip, bit, cleanup, drawStrip };
+  /* grid for drawing all D bits as a near-square tile: 1024 -> 32 x 32 */
+  function tileGrid(D) {
+    const cols = 2 ** Math.ceil(Math.log2(D) / 2);
+    return { cols, rows: Math.ceil(D / cols) };
+  }
+
+  /* draw all D bits on a canvas, sized by CSS; sharp on high-DPI screens */
+  function drawTile(canvas, v, D, result) {
+    const { cols, rows } = tileGrid(D);
+    const css = canvas.getBoundingClientRect().width || 120;
+    const dpr = window.devicePixelRatio || 1;
+    const cell = Math.max(1, Math.floor((css * dpr) / cols));
+    const gap = cell >= 5 ? 1 : 0;
+    canvas.width = cell * cols;
+    canvas.height = cell * rows;
+    const ctx = canvas.getContext("2d");
+    const css_ = getComputedStyle(document.documentElement);
+    const on = css_.getPropertyValue(result ? "--navy" : "--pri").trim();
+    const off = result ? "#CFDDF0" : css_.getPropertyValue("--pale").trim();
+    ctx.fillStyle = off;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (gap) {                                  // draw cell borders as background gaps
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let k = 0; k < D; k++) {
+        ctx.fillStyle = bit(v, k) ? on : off;
+        ctx.fillRect((k % cols) * cell, Math.floor(k / cols) * cell, cell - gap, cell - gap);
+      }
+    } else {
+      ctx.fillStyle = on;
+      for (let k = 0; k < D; k++) if (bit(v, k)) ctx.fillRect((k % cols) * cell, Math.floor(k / cols) * cell, cell, cell);
+    }
+  }
+
+  global.HDC = { tileGrid, drawTile, rng, hashSeed, random, bind, majority3, bundle, hamming, flip, bit, cleanup, drawStrip };
 })(window);

@@ -20,10 +20,12 @@
   };
 
   const $ = (id) => document.getElementById(id);
-  const state = { D: DIMS[6], seed: 2026, item: {}, F: null, Fnoisy: null };
+  const TILE_MAX = 4;                       // index of D = 1024: largest D shown as full tiles
+  const state = { D: DIMS[TILE_MAX], seed: 2026, item: {}, F: null, Fnoisy: null, tiles: true };
 
   /* ---------- helpers to build the page ---------- */
   function hvRow(parent, label, v, result) {
+    if (state.tiles) return hvTile(parent, label, v, result);
     const row = document.createElement("div");
     row.className = "hvrow";
     row.innerHTML = `<div class="lab">${label}</div><div></div>`;
@@ -31,10 +33,28 @@
     HDC.drawStrip(row.children[1], v, NSHOW, result);
   }
 
-  function rule(parent) {
+  /* all D bits as a small square tile drawn on a canvas */
+  function hvTile(parent, label, v, result) {
+    parent.classList.add("tiles");
+    const fig = document.createElement("figure");
+    fig.className = "tile";
+    fig.innerHTML = `<canvas></canvas><figcaption>${label}</figcaption>`;
+    parent.appendChild(fig);
+    HDC.drawTile(fig.firstChild, v, state.D, result);
+  }
+
+  /* separator: in strip view a line; in tile view an arrow ("arrow") or a line break ("break") */
+  function rule(parent, kind = "arrow") {
     const r = document.createElement("div");
-    r.className = "rule";
+    if (!state.tiles) r.className = "rule";
+    else if (kind === "break") r.className = "tilebreak";
+    else { r.className = "tileop"; r.textContent = "→"; }
     parent.appendChild(r);
+  }
+
+  function clear(el) {
+    el.innerHTML = "";
+    el.classList.remove("tiles");
   }
 
   /* ---------- the HDC part ---------- */
@@ -63,16 +83,19 @@
 
   /* ---------- rendering ---------- */
   function renderStatic() {
-    document.querySelectorAll(".nshow").forEach((e) => (e.textContent = NSHOW));
+    const g = HDC.tileGrid(state.D);
+    $("drawNote").textContent = state.tiles
+      ? `All ${state.D.toLocaleString("en")} bits of each HV are drawn as a ${g.cols} × ${g.rows} tile, row by row. Dark = 1, light = 0.`
+      : `Only the first ${NSHOW} of the D bits are drawn. Dark = 1, light = 0.`;
     const items = $("items");
-    items.innerHTML = "";
+    clear(items);
     for (const [k, name] of ROLES) hvRow(items, name, state.item[k]);
-    rule(items);
+    rule(items, "break");
     for (const [k, name] of VALUES) hvRow(items, name, state.item[k]);
 
     for (const c of ["USA", "MEX"]) {
       const el = $("rec" + c);
-      el.innerHTML = "";
+      clear(el);
       const names = c === "USA" ? ["USA", "WDC", "DOL"] : ["MEX", "MXC", "PES"];
       ["NAME", "CAPITAL", "CURRENCY"].forEach((r, i) => hvRow(el, `${r}×${names[i]}`, state.pairs[c][i]));
       rule(el);
@@ -82,7 +105,7 @@
 
   function renderQuery() {
     const F = state.Fnoisy;
-    $("mapF").innerHTML = "";
+    clear($("mapF"));
     hvRow($("mapF"), "F", F, true);
 
     const q = $("query").value;
@@ -91,7 +114,7 @@
       `${q} × F = ${q} × USA × MEX<br>` +
       `= ${q} × (NAME×USA + CAPITAL×WDC + CURRENCY×DOL) × (NAME×MEX + CAPITAL×MXC + CURRENCY×PES)<br>` +
       `→ which item in memory is closest?`;
-    $("queryVec").innerHTML = "";
+    clear($("queryVec"));
     hvRow($("queryVec"), `${q} × F`, res, true);
 
     // compare with every item in memory
@@ -141,16 +164,26 @@
     }
     sel.value = "DOL";
 
-    $("dim").addEventListener("input", (e) => { state.D = DIMS[+e.target.value]; renderAll(); });
+    const dim = $("dim");
+    const setView = () => {
+      state.tiles = $("view").value === "tiles";
+      dim.max = state.tiles ? TILE_MAX : DIMS.length - 1;
+      if (+dim.value > +dim.max) dim.value = dim.max;
+      state.D = DIMS[+dim.value];
+      renderAll();
+    };
+    dim.value = TILE_MAX;
+    $("view").addEventListener("change", setView);
+    dim.addEventListener("input", (e) => { state.D = DIMS[+e.target.value]; renderAll(); });
     $("reseed").addEventListener("click", () => { state.seed = Math.floor(Math.random() * 100000); renderAll(); });
     $("noise").addEventListener("input", () => { applyNoise(); renderQuery(); });
     sel.addEventListener("change", renderQuery);
     let t;
     window.addEventListener("resize", () => {
       clearTimeout(t);
-      t = setTimeout(() => { if (nShow() !== NSHOW) { NSHOW = nShow(); renderStatic(); renderQuery(); } }, 150);
+      t = setTimeout(() => { if (state.tiles || nShow() !== NSHOW) { NSHOW = nShow(); renderStatic(); renderQuery(); } }, 150);
     });
-    renderAll();
+    setView();
   }
 
   document.addEventListener("DOMContentLoaded", init);
