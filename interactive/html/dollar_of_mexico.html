@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What is the dollar of Mexico? · HDC demo</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="../index.html">← all demos</a>
+    <h1>What is the dollar of Mexico?</h1>
+    <p>Store two countries as hypervectors, then answer an analogy question with nothing but XOR, majority and Hamming distance.</p>
+  </header>
+
+  <main>
+    <div class="sticky">
+      <div class="controls">
+        <div class="control">
+          <label for="dim">Dimension D: <output id="dimOut"></output></label>
+          <input id="dim" type="range" min="0" max="7" step="1" value="6">
+        </div>
+        <div class="control">
+          <label for="seed">Random seed: <output id="seedOut"></output></label>
+          <button id="reseed" class="secondary" type="button">New random vectors</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="step">
+      <h2><span class="num">1</span>Item memory: one random HV per symbol</h2>
+      <p>Every role and every value gets its own random binary hypervector. Random HVs are pseudo-orthogonal: any two of them differ in about half of their bits.</p>
+      <p class="note">Only the first <span class="nshow"></span> of the D bits are drawn. Dark = 1, light = 0.</p>
+      <div id="items"></div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">2</span>Build a record for each country</h2>
+      <p>Bind each role to its value with XOR (×), then bundle the three pairs with a bitwise majority (+).</p>
+      <div class="formula">USA = NAME×USA + CAPITAL×WDC + CURRENCY×DOL</div>
+      <div id="recUSA"></div>
+      <div class="formula">MEX = NAME×MEX + CAPITAL×MXC + CURRENCY×PES</div>
+      <div id="recMEX"></div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">3</span>Bind the two records into a mapping</h2>
+      <p>XOR the two records. The result F pairs every value of the USA with the matching value of Mexico.</p>
+      <div class="formula">F = USA × MEX</div>
+      <div id="mapF"></div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">4</span>Ask the question</h2>
+      <div class="controls">
+        <div class="control">
+          <label for="query">What is the … of the other country?</label>
+          <select id="query"></select>
+        </div>
+      </div>
+      <div class="control" style="margin-top:14px">
+        <label for="noise">Noise, bits flipped in F: <output id="noiseOut"></output></label>
+        <input id="noise" type="range" min="0" max="45" step="1" value="0">
+        <p class="note" style="margin:2px 0 0">Faulty hardware flips bits. With a large D the answer survives a lot of noise; try a small D to see it break.</p>
+      </div>
+      <div class="formula" id="queryFormula" style="margin-top:12px"></div>
+      <div id="queryVec"></div>
+      <p style="margin-bottom:4px"><strong>Compare with every item in memory</strong> (Hamming distance ÷ D, lower = more similar; dashed line = 0.5, unrelated):</p>
+      <div class="bars" id="bars"></div>
+      <div class="band answer" id="answer"></div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">5</span>Why does it work?</h2>
+      <p>XOR is its own inverse: <strong>x × x = 0</strong>, so a vector bound with itself cancels out.</p>
+      <p>Each record is close to each of its pairs, for example USA ≈ CURRENCY×DOL and MEX ≈ CURRENCY×PES. So</p>
+      <div class="formula">DOL × F ≈ DOL × (CURRENCY×DOL) × (CURRENCY×PES) = PES</div>
+      <p>All the other combinations in the product look like random vectors and stay at a distance of about D/2 from everything. That leaves PES as the clear winner after cleanup in the item memory.</p>
+      <p class="note">The bundles are only approximate, so the winner sits at about 3/8·D rather than 0, but every wrong answer sits at about D/2. The gap grows clearer as D increases.</p>
+    </section>
+  </main>
+
+  <footer>
+    After P. Kanerva, “What we mean when we say ‘What’s the dollar of Mexico?’”, 2010 ·
+    <a href="https://github.com/KULeuven-MICAS/hdc-demo">source on GitHub</a>
+  </footer>
+
+  <script src="../js/hdc.js"></script>
+  <script src="../js/dollar_of_mexico.js"></script>
+</body>
+</html>
