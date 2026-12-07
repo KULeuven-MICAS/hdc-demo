@@ -79,15 +79,19 @@
 
     <section class="step">
       <h2><span class="num">3</span>Run the resonator</h2>
-      <p>Each heat map row is one codevector; each column is one update of that factor. Dark = the current guess is similar to that codevector. A gap marks the start of the next object, after the previous one was explained away.</p>
-      <div class="presets stepper">
+      <p>The network (after Figure 1 of the paper): each factor has its own loop. It takes s, multiplies in the current guesses of the <em>other</em> factors, cleans the result up against its codebook (C Cᵀ) and thresholds it to ±1 (sign). The new guess feeds back into the other loops. The loop that just updated is highlighted.</p>
+
+      <p>Each heat map row is one codevector; each column is one update of that factor. Dark = the current guess is similar to that codevector. A gap marks the start of the next object, after the previous one was explained away.</p>      <div class="presets stepper">
         <button type="button" class="secondary" id="step">Step (one factor)</button>
         <button type="button" class="secondary" id="iterate">Iterate (all four)</button>
         <button type="button" id="play">▶ Play</button>
         <button type="button" class="secondary" id="restart">Restart</button>
       </div>
       <p class="note" id="iterInfo"></p>
-      <div id="heatmaps" class="heatmaps"></div>
+      <div class="resolay">
+        <svg id="diagram" class="diagram" viewBox="0 0 540 330" role="img" aria-label="Resonator network with four factors"></svg>
+        <div id="heatmaps" class="heatmaps"></div>
+      </div>
       <div class="band answer" id="status" style="margin-top:12px"></div>
       <ol id="foundList" class="found"></ol>
     </section>
@@ -98,14 +102,15 @@
       <div class="formula">colour ← clean-up( s × digit-guess × row-guess × column-guess )</div>
       <p>Clean-up projects the result onto the colour codebook: the new guess is a weighted mix of the 7 colours, then made ±1 again. The same is done for the digit, row and column, one after another.</p>
       <p>At the start every guess is the superposition of its whole codebook, so all 630 combinations are tried at once. Each round the guesses get a little better, and better guesses make the next round cleaner. That feedback is the “resonance”.</p>
+      <p>Sometimes the loops agree on a mix of parts from different objects. Such an answer does not match s, so it is easy to catch: the network simply restarts from a random guess.</p>
     </section>
 
     <section class="step">
       <h2><span class="num">5</span>Make it harder</h2>
-      <p>Random scenes with bigger grids, more objects, smaller N or more noise. Each run tests 20 random scenes and counts how often <em>all</em> objects are found.</p>
+      <p>Random scenes with bigger grids, more objects, a different N (up to 8,000) or more noise. Each run tests 20 random scenes and counts how often <em>all</em> objects are found.</p>
       <div class="controls">
         <div class="control"><label for="hN">Dimension N: <output id="hNOut"></output></label>
-          <select id="hN"><option>250</option><option>500</option><option selected>1000</option><option>2000</option></select></div>
+          <select id="hN"><option>250</option><option>500</option><option selected>1000</option><option>2000</option><option>4000</option><option>8000</option></select></div>
         <div class="control"><label for="hGrid">Grid: <output id="hGridOut"></output></label>
           <select id="hGrid"><option selected>3</option><option>5</option><option>7</option><option>9</option></select></div>
         <div class="control"><label for="hObj">Objects per scene: <output id="hObjOut"></output></label>

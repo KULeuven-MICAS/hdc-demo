@@ -263,3 +263,8 @@ textarea { width: 100%; font: inherit; color: var(--ink); padding: 10px 12px; bo
 table.results { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 table.results th, table.results td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--pale); white-space: nowrap; }
 table.results th { font-size: 0.85rem; }
+
+.resolay { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 10px; }
+.resolay .heatmaps { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+.diagram { width: 100%; height: auto; background: var(--white); border: 1px solid var(--pale); border-radius: 10px; }
+@media (max-width: 900px) { .resolay { grid-template-columns: 1fr; } }

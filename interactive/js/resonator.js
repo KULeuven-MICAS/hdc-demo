@@ -44,9 +44,15 @@
 
   /* ---------- one resonator run, step by step ---------- */
   class Resonator {
-    constructor(s, books) {
-      this.s = s; this.books = books; this.F = books.length; this.N = s.length;
-      this.est = books.map((B) => sumOf(B));        // raw superposition of each codebook
+    constructor(s, books, record = true, rand = null) {
+      this.s = s; this.books = books; this.F = books.length; this.N = s.length; this.record = record;
+      // start: raw superposition of each codebook; on a restart: a randomly weighted superposition
+      this.est = books.map((B) => {
+        if (!rand) return sumOf(B);
+        const r = new Float32Array(this.N);
+        for (const b of B) { const w = rand(); for (let i = 0; i < this.N; i++) r[i] += w * b[i]; }
+        return r;
+      });
       this.f = 0; this.iter = 0; this.changed = false; this.done = false; this.converged = false;
       this.history = books.map(() => []);            // per factor: list of similarity columns
     }
@@ -62,7 +68,7 @@
       const old = this.est[f];
       for (let i = 0; i < this.N && !this.changed; i++) if (old[i] !== nw[i]) this.changed = true;
       this.est[f] = nw;
-      this.history[f].push(B.map((b) => dot(b, nw) / this.N));
+      if (this.record) this.history[f].push(B.map((b) => dot(b, nw) / this.N));
       this.f = (f + 1) % this.F;
       if (this.f === 0) {                            // one full iteration done
         this.iter++;
@@ -93,7 +99,9 @@
     P.s = addNoise(P.clean, P.noise, P.seed + 7);
     P.res = P.s.slice();                             // residual after explaining away
     P.found = [];
-    P.past = SIZES.map(() => []);                   // heat-map columns of earlier objects (null = separator)
+    P.past = SIZES.map(() => []);
+    P.lastF = -1;
+    P.attempt = 0;                   // heat-map columns of earlier objects (null = separator)
     P.run = P.objects.length ? new Resonator(P.res, P.books) : null;
     P.status = P.objects.length ? "Ready: press Step, Iterate or Play." : "Place at least one object in the scene.";
     renderScene(); renderVector(); renderSearch();
@@ -169,6 +177,63 @@
       : "First 64 of the 1,000 elements. Bars = noisy vector, outlines = clean vector.";
   }
 
+
+  /* ----- the network diagram (after Figure 1 of the paper), highlighted live ----- */
+  const HAT = ["c\u0302", "d\u0302", "v\u0302", "h\u0302"];
+  const BOOK = ["C Cᵀ", "D Dᵀ", "V Vᵀ", "H Hᵀ"];
+  function bestGuess(f) {
+    const cur = P.run ? P.run.history[f] : [];
+    const hist = P.past[f].concat(cur);
+    const last = [...hist].reverse().find((x) => x);
+    return last ? NAMES[f][last.indexOf(Math.max(...last))] : "…";
+  }
+  function renderDiagram() {
+    const svg = $("diagram");
+    const css = getComputedStyle(document.documentElement);
+    const C = { ink: css.getPropertyValue("--ink").trim(), pri: css.getPropertyValue("--pri").trim(),
+                pale: css.getPropertyValue("--pale").trim(), tint: css.getPropertyValue("--tint").trim() };
+    const Y = [52, 128, 204, 280], L = P.lastF;
+    const parts = [`<defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${C.ink}"/></marker>
+      <marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${C.pri}"/></marker>
+      <marker id="ahl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${C.pale}"/></marker></defs>`];
+    // feedback lines first (underneath)
+    const busX = (f) => 468 + 18 * f;
+    for (let f = 0; f < 4; f++) {
+      const others = [0, 1, 2, 3].filter((g) => g !== f);
+      for (const g of [0, 1, 2, 3]) {
+        if (g === f) continue;
+        const k = [0, 1, 2, 3].filter((x) => x !== g).indexOf(f);     // which of g's three inputs
+        const lane = Y[g] - 23 - 6 * k, dropX = 118 + 38 * k;
+        const on = g === L;
+        parts.push(`<path d="M392 ${Y[f]} H${busX(f)} V${lane} H${dropX} V${Y[g] - 17}" fill="none"
+          stroke="${on ? C.pri : C.pale}" stroke-width="${on ? 2.2 : 1.2}" marker-end="url(#${on ? "ahp" : "ahl"})"/>`);
+      }
+      void others;
+    }
+    // input s and its bus
+    parts.push(`<text x="10" y="${(Y[0] + Y[3]) / 2 + 6}" font-size="20" font-weight="800" fill="${C.ink}">s</text>
+      <path d="M26 ${(Y[0] + Y[3]) / 2} H40 M40 ${Y[0]} V${Y[3]}" stroke="${C.ink}" stroke-width="1.6" fill="none"/>`);
+    for (let f = 0; f < 4; f++) {
+      const y = Y[f], on = f === L, col = on ? C.pri : C.ink, w = on ? 2.4 : 1.4, fill = on ? C.tint : "#FFFFFF";
+      const others = [0, 1, 2, 3].filter((g) => g !== f).map((g) => HAT[g]).join(" × ");
+      parts.push(`
+        <path d="M40 ${y} H68" stroke="${col}" stroke-width="${w}" marker-end="url(#${on ? "ahp" : "ah"})"/>
+        <rect x="70" y="${y - 17}" width="162" height="34" rx="6" fill="${fill}" stroke="${col}" stroke-width="${w}"/>
+        <text x="151" y="${y + 6}" font-size="16" font-weight="700" text-anchor="middle" fill="${C.ink}">s × ${others}</text>
+        <path d="M232 ${y} H250" stroke="${col}" stroke-width="${w}" marker-end="url(#${on ? "ahp" : "ah"})"/>
+        <rect x="252" y="${y - 17}" width="60" height="34" rx="4" fill="${fill}" stroke="${col}" stroke-width="${w}"/>
+        <text x="282" y="${y + 5}" font-size="14" font-weight="800" text-anchor="middle" fill="${C.ink}">${BOOK[f]}</text>
+        <path d="M312 ${y} H328" stroke="${col}" stroke-width="${w}" marker-end="url(#${on ? "ahp" : "ah"})"/>
+        <circle cx="345" cy="${y}" r="15" fill="${fill}" stroke="${col}" stroke-width="${w}"/>
+        <text x="345" y="${y + 5}" font-size="13" font-weight="800" text-anchor="middle" fill="${C.ink}">±1</text>
+        <path d="M360 ${y} H392" stroke="${col}" stroke-width="${w}"/>
+        <text x="398" y="${y - 3}" font-size="17" font-weight="800" fill="${col}">${HAT[f]}</text>
+        <text x="398" y="${y + 15}" font-size="14" font-weight="700" fill="${col}">${bestGuess(f)}</text>`);
+    }
+    svg.innerHTML = parts.join("");
+  }
+
   /* ----- heat maps ----- */
   function heat(canvas, hist, labels, best) {
     const rows = labels.length, cols = Math.max(hist.length, 1);
@@ -206,6 +271,7 @@
       wrap.appendChild(box);
       heat(box.lastChild, hist, NAMES[f], best);
     });
+    renderDiagram();
     $("status").innerHTML = P.status;
     const list = $("foundList");
     list.innerHTML = P.found.map((x, i) => {
@@ -220,7 +286,10 @@
   /* ----- search control ----- */
   function afterStep() {
     const run = P.run;
+    if (run) P.lastF = (run.f + run.F - 1) % run.F;   // the factor that was just updated
     if (run && run.done) finishObject();
+    else if (run) P.status = `Searching for object ${P.found.filter((x) => x.present).length + 1}: ` +
+      `iteration ${run.iter + (run.f ? 1 : 0)}, just updated the ${FACTOR[P.lastF]} guess.`;
     renderScene(); renderSearch();
   }
 
@@ -230,8 +299,16 @@
     const o = run.decode();
     const v = objVec(P.books, o);
     const present = dot(v, P.res) / P.N > 0.5;       // does the found object really explain part of s?
-    P.found.push({ o, iter: run.iter, present, converged: run.converged });
     const label = `${NAMES[0][o[0]]} ${o[1]}, ${ROWS3[o[2]]} ${COLS3[o[3]]}`;
+    if (!present && P.attempt < 3 && P.found.filter((x) => x.present).length < P.objects.length) {
+      P.attempt++;                                   // spurious mix of several objects: restart
+      P.status = `Converged to <strong>${label}</strong>, but that matches nothing in s: a spurious mix of ` +
+        `parts of different objects. Restarting from a random guess (attempt ${P.attempt + 1})…`;
+      P.run = new Resonator(P.res, P.books, true, HDC.rng(P.seed * 7 + P.found.length * 31 + P.attempt));
+      return;
+    }
+    P.attempt = 0;
+    P.found.push({ o, iter: run.iter, present, converged: run.converged });
     if (present) {
       for (let i = 0; i < P.N; i++) P.res[i] -= v[i];  // explain away
       P.status = run.converged
@@ -269,12 +346,16 @@
     const found = [];
     let iters = 0;
     for (let j = 0; j < k; j++) {
-      const r = new Resonator(s, books);
-      r.run();
-      iters += r.iter;
-      const o = r.decode();
+      let o, v;
+      for (let attempt = 0; attempt < 4; attempt++) {  // check against s; restart if it is a spurious mix
+        const r = new Resonator(s, books, false, attempt ? rand : null);
+        r.run();
+        iters += r.iter;
+        o = r.decode();
+        v = objVec(books, o);
+        if (dot(v, s) / N > 0.5) break;
+      }
       found.push(o);
-      const v = objVec(books, o);
       for (let i = 0; i < N; i++) s[i] -= v[i];
     }
     const ok = objs.every((t) => found.some((o) => o.every((v, i) => v === t[i])));

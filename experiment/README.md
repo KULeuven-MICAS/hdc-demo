@@ -71,3 +71,8 @@ drops 3-object accuracy at N = 1,000 from 100% to 25-95%.
 | 3 x 3 grid, N = 500 / 250 | 88% / 45% |
 | noise: similarity 0.9 / 0.7 / 0.5, N = 1,000 | 92% / 42% / 5% |
 | 5 x 5 / 7 x 7 / 9 x 9 grid, N = 1,000 | 67% / 33% / 23% |
+
+Check-and-restart: occasionally (about 5% of scenes, at any N) the loops agree on a spurious mix of
+parts of different objects. That answer does not correlate with s (dot / N < 0.5), so the search
+restarts from a randomly weighted superposition (up to 4 attempts). With it: 3 x 3 grid, 3 objects:
+99-100% for N = 1,000 to 8,000; N = 1,000 with 5 x 5 / 7 x 7 / 9 x 9 grids: 95% / 88% / 82%.

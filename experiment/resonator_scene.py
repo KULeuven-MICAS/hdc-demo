@@ -18,8 +18,11 @@ def sgn(x):
     return np.where(x >= 0, 1.0, -1.0).astype(np.float32)
 
 
-def resonate(s, books, max_iter=100):
-    est = [B.sum(0) for B in books]            # start from the raw superposition of each codebook
+def resonate(s, books, max_iter=100, rng=None):
+    if rng is None:
+        est = [B.sum(0) for B in books]        # start from the raw superposition of each codebook
+    else:                                      # restart: randomly weighted superposition
+        est = [rng.random(len(B)).astype(np.float32) @ B for B in books]
     for it in range(1, max_iter + 1):
         changed = False
         for f, B in enumerate(books):
@@ -49,8 +52,11 @@ def scene_trial(N, sizes, k, rng, noise_cos=1.0):
         s = np.linalg.norm(s) * (noise_cos * sh + np.sqrt(1 - noise_cos ** 2) * n)
     found, iters = set(), []
     for _ in range(k):
-        idx, it, conv = resonate(s, books)
-        iters.append(it)
+        for attempt in range(4):               # check the answer against s; restart if it is a spurious mix
+            idx, it, conv = resonate(s, books, rng=None if attempt == 0 else rng)
+            iters.append(it)
+            if vec(tuple(idx)) @ s / N > 0.5:
+                break
         found.add(tuple(idx))
         s = s - vec(tuple(idx))
     return found == objs, np.mean(iters)
