@@ -36,3 +36,16 @@ others: `unknown = rho^-k(F xor known slots)`, then cleanup against the digits 0
 Two unknowns at once (`? + ? = 15`, D = 10,000): the closest operand pairs are exactly
 9+6, 6+9, 8+7, 7+8 (distances 0.45 to 0.47), and everything else is at about 0.49.
 The memory returns every fact that fits.
+
+## char_recog.py: character recognition (from hypercorex)
+
+Re-implementation of `hdc_exp/char_recog.py` ("bind" encoding, random item memory) from
+KULeuven-MICAS/hypercorex, branch `hypercorex_v1`. Data: `interactive/data/characters.txt`
+(26 letters, 7 x 5 pixels). One clean image per letter, so training = encoding 26 images (~ms).
+
+| flipped pixels | 0 | 1 | 2 | 3 | 4 | 6 | 8 |
+|---|---|---|---|---|---|---|---|
+| D = 256 | 100% | 96% | 96% | 85% | 88% | 73% | 58% |
+| D = 1,024 | 100% | 98% | 98% | 92% | 94% | 86% | 73% |
+
+Closest classes: G/O, N/W, M/N, D/O, which differ by only 2 pixels in the images.
