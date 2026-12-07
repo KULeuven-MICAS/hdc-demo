@@ -409,7 +409,7 @@
       if (!P.run) rebuild();
       if (!P.run) return;
       $("play").textContent = "❚❚ Pause";
-      P.timer = setInterval(() => { if (!P.run) return stopPlay(); P.run.step(); afterStep(); }, 180);
+      P.timer = setInterval(() => { if (!P.run) return stopPlay(); P.run.step(); afterStep(); }, 650);
     });
     $("restart").addEventListener("click", rebuild);
     $("hRun").addEventListener("click", runBatch);
