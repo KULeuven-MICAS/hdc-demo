@@ -141,3 +141,20 @@ select { width: 100%; padding: 9px 10px; border-radius: 10px; border: 2px solid 
   .tileop { font-size: 1.2rem; }
   html, body { font-size: 16px; }
 }
+
+/* tabs between demos */
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+nav.tabs a, nav.tabs span {
+  padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; text-decoration: none;
+  background: rgba(255, 255, 255, 0.14); color: var(--white);
+}
+nav.tabs a.active { background: var(--white); color: var(--navy); }
+nav.tabs span { opacity: 0.55; }
+
+/* equation builder */
+.equation { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+.equation select { width: auto; min-width: 3.6em; font-size: 1.4rem; font-weight: 800; text-align: center; padding: 6px 8px; }
+.equation .op { font-size: 1.6rem; font-weight: 800; color: var(--navy); }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.presets button { padding: 6px 12px; font-size: 0.95rem; }
+.slotkey { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }

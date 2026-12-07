@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can hypervectors remember addition? · HDC demo</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="../index.html">← all demos</a>
+    <nav class="tabs">
+      <a href="dollar_of_mexico.html">Dollar of Mexico</a>
+      <a href="hdc_addition.html" class="active">Addition</a>
+      <span>Characters</span>
+      <span>Languages</span>
+      <span>Resonators</span>
+    </nav>
+    <h1>Can hypervectors remember addition?</h1>
+    <p>Store all 100 single-digit sums in one hypervector, then ask for any missing digit: 7 + 8 = ?5, ? + 8 = 15, or even ? + ? = 15.</p>
+  </header>
+
+  <main>
+    <div class="sticky">
+      <div class="controls">
+        <div class="control">
+          <label>Dimension D: <output>10,000</output></label>
+          <p class="note" style="margin:0">Each tile shows the first 1,024 bits (32 × 32). Dark = 1, light = 0.</p>
+        </div>
+        <div class="control">
+          <label for="reseed">Random seed: <output id="seedOut"></output></label>
+          <button id="reseed" class="secondary" type="button">New random vectors</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="step">
+      <h2><span class="num">1</span>Codebook: one random HV per symbol</h2>
+      <p>The ten digits and the symbols PLUS (+) and EQ (=) each get a random hypervector. They are pseudo-orthogonal: any two differ in about half of their bits.</p>
+      <div id="codebook"></div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">2</span>Every position gets its own permutation</h2>
+      <p>A digit means something different depending on where it sits. So before binding, each position shifts its digit by a different amount (ρ = cyclic shift by one bit):</p>
+      <div class="slotkey">
+        <span class="formula">first number a → ρ¹</span>
+        <span class="formula">second number b → ρ²</span>
+        <span class="formula">tens of the answer → ρ³</span>
+        <span class="formula">units of the answer → no shift</span>
+      </div>
+      <p>Here is the digit 7 in each position. Each shift looks like a brand-new random vector:</p>
+      <div id="slotdemo"></div>
+      <p class="note">Why bother? XOR cancels itself (x × x = 0), so without the shifts 1+1, 2+2, … 9+9 would all produce the same key, and the operand digits would leak into the answer digits. In our test, the unshifted version answered only 40% of the facts correctly even at D = 10,000; with the shifts it gets 100%.</p>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">3</span>One fact = one record</h2>
+      <p>Bind (XOR, ×) all the pieces of a fact together into a single hypervector:</p>
+      <div class="formula" id="recFormula"></div>
+      <div id="record"></div>
+      <p class="note">Single-digit answers such as 2 + 3 = 5 simply have no tens piece.</p>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">4</span>All 100 facts in one memory</h2>
+      <p>Bundle (majority, +) the records of every fact from 0 + 0 = 0 up to 9 + 9 = 18 into one hypervector F. Each record is still slightly similar to F.</p>
+      <div class="formula">F = R(0+0=0) + R(0+1=1) + … + R(9+9=18)</div>
+      <div id="memF"></div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">5</span>Ask a question with “?”</h2>
+      <p>Set any one or two positions to “?”. The memory fills them in.</p>
+      <div class="equation">
+        <select id="sa" aria-label="first number"></select>
+        <span class="op">+</span>
+        <select id="sb" aria-label="second number"></select>
+        <span class="op">=</span>
+        <select id="st" aria-label="tens of the answer"></select>
+        <select id="su" aria-label="units of the answer"></select>
+      </div>
+      <div class="presets">
+        <button type="button" class="secondary" data-q="7,8,?,5">7 + 8 = ?5</button>
+        <button type="button" class="secondary" data-q="?,8,1,5">? + 8 = 15</button>
+        <button type="button" class="secondary" data-q="7,?,1,5">7 + ? = 15</button>
+        <button type="button" class="secondary" data-q="7,8,1,?">7 + 8 = 1?</button>
+        <button type="button" class="secondary" data-q="?,?,1,5">? + ? = 15 (wow)</button>
+        <button type="button" class="secondary" data-q="?,?,-,3">? + ? = 3</button>
+      </div>
+      <div class="control" style="margin-top:14px">
+        <label for="noise">Noise, bits flipped in F: <output id="noiseOut"></output></label>
+        <input id="noise" type="range" min="0" max="45" step="1" value="0">
+      </div>
+      <div class="formula" id="askFormula" style="margin-top:12px"></div>
+      <div id="askVec"></div>
+      <p style="margin-bottom:4px" id="barsTitle"></p>
+      <div class="bars" id="bars"></div>
+      <div class="band answer" id="answer"></div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">6</span>Why does it work?</h2>
+      <p>Take the question 7 + 8 = ?5. XOR the memory F with every piece you know:</p>
+      <div class="formula">F × ρ¹(7) × PLUS × ρ²(8) × EQ × 5</div>
+      <p>Inside F sits the record R(7+8=15) = ρ¹(7) × PLUS × ρ²(8) × EQ × ρ³(1) × 5. All the known pieces cancel (x × x = 0) and only the missing piece is left:</p>
+      <div class="formula">R(7+8=15) × ρ¹(7) × PLUS × ρ²(8) × EQ × 5 = ρ³(1)</div>
+      <p>The other 99 records turn into random-looking vectors that only add a bit of noise. Undo the tens shift (ρ⁻³) and the closest digit in the codebook is <strong>1</strong>.</p>
+      <p>No position is special: hide any digit and the same trick recovers it. With two unknowns, what is left is a pair of pieces, and every pair that makes a true fact stands out. The memory returns 6+9, 7+8, 8+7 and 9+6 for “? + ? = 15”.</p>
+      <p class="note">This is an associative memory of facts, not a calculator: it only knows the 100 sums it has stored. It cannot answer 23 + 45. That is exactly how a child remembers the addition table.</p>
+    </section>
+  </main>
+
+  <footer>
+    Seminar demo · KU Leuven, MICAS ·
+    <a href="https://github.com/KULeuven-MICAS/hdc-demo">source on GitHub</a>
+  </footer>
+
+  <script src="../js/hdc.js"></script>
+  <script src="../js/hdc_addition.js"></script>
+</body>
+</html>

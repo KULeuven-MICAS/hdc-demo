@@ -118,6 +118,22 @@
     for (let k = 0; k < n; k++) el.children[k].className = bit(v, k) ? "on" : "";
   }
 
+  /* cyclic permutation rho^k: bit i moves to position (i + k) mod D */
+  function permute(v, k, D) {
+    const r = new Uint32Array(v.length);
+    k = ((k % D) + D) % D;
+    if (k === 0) { r.set(v); return r; }
+    for (let i = 0; i < D; i++) {
+      if ((v[i >>> 5] >>> (i & 31)) & 1) {
+        const j = (i + k) % D;
+        r[j >>> 5] |= (1 << (j & 31));
+      }
+    }
+    return r;
+  }
+
+  function zeros(D) { return new Uint32Array(words(D)); }
+
   /* grid for drawing all D bits as a near-square tile: 1024 -> 32 x 32 */
   function tileGrid(D) {
     const cols = 2 ** Math.ceil(Math.log2(D) / 2);
@@ -151,5 +167,5 @@
     }
   }
 
-  global.HDC = { tileGrid, drawTile, rng, hashSeed, random, bind, majority3, bundle, hamming, flip, bit, cleanup, drawStrip };
+  global.HDC = { permute, zeros, tileGrid, drawTile, rng, hashSeed, random, bind, majority3, bundle, hamming, flip, bit, cleanup, drawStrip };
 })(window);
