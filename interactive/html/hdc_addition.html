@@ -41,36 +41,28 @@
     </section>
 
     <section class="step">
-      <h2><span class="num">2</span>Every position gets its own permutation</h2>
-      <p>A digit means something different depending on where it sits. So before binding, each position shifts its digit by a different amount (ρ = cyclic shift by one bit):</p>
+      <h2><span class="num">2</span>One fact = one record</h2>
+      <p>Bind (XOR, ×) all the pieces of a fact into one hypervector. Each position first shifts its digit by its own amount (ρ = cyclic shift), so a 7 in the first number differs from a 7 in the answer:</p>
       <div class="slotkey">
-        <span class="formula">first number a → ρ¹</span>
-        <span class="formula">second number b → ρ²</span>
-        <span class="formula">tens of the answer → ρ³</span>
-        <span class="formula">units of the answer → no shift</span>
+        <span class="formula">a → ρ¹</span>
+        <span class="formula">b → ρ²</span>
+        <span class="formula">tens → ρ³</span>
+        <span class="formula">units → no shift</span>
       </div>
-      <p>Here is the digit 7 in each position. Each shift looks like a brand-new random vector:</p>
-      <div id="slotdemo"></div>
-      <p class="note">Why bother? XOR cancels itself (x × x = 0), so without the shifts 1+1, 2+2, … 9+9 would all produce the same key, and the operand digits would leak into the answer digits. In our test, the unshifted version answered only 40% of the facts correctly even at D = 10,000; with the shifts it gets 100%.</p>
-    </section>
-
-    <section class="step">
-      <h2><span class="num">3</span>One fact = one record</h2>
-      <p>Bind (XOR, ×) all the pieces of a fact together into a single hypervector:</p>
       <div class="formula" id="recFormula"></div>
       <div id="record"></div>
-      <p class="note">Single-digit answers such as 2 + 3 = 5 simply have no tens piece.</p>
+      <p class="note">Single-digit answers such as 2 + 3 = 5 have no tens piece. Without the shifts, XOR cancels repeated digits (x × x = 0) and 1+1, 2+2, … would all look the same.</p>
     </section>
 
     <section class="step">
-      <h2><span class="num">4</span>All 100 facts in one memory</h2>
+      <h2><span class="num">3</span>All 100 facts in one memory</h2>
       <p>Bundle (majority, +) the records of every fact from 0 + 0 = 0 up to 9 + 9 = 18 into one hypervector F. Each record is still slightly similar to F.</p>
       <div class="formula">F = R(0+0=0) + R(0+1=1) + … + R(9+9=18)</div>
       <div id="memF"></div>
     </section>
 
     <section class="step">
-      <h2><span class="num">5</span>Ask a question with “?”</h2>
+      <h2><span class="num">4</span>Ask a question with “?”</h2>
       <p>Set any one or two positions to “?”. The memory fills them in.</p>
       <div class="equation">
         <select id="sa" aria-label="first number"></select>
@@ -100,7 +92,7 @@
     </section>
 
     <section class="step">
-      <h2><span class="num">6</span>Why does it work?</h2>
+      <h2><span class="num">5</span>Why does it work?</h2>
       <p>Take the question 7 + 8 = ?5. XOR the memory F with every piece you know:</p>
       <div class="formula">F × ρ¹(7) × PLUS × ρ²(8) × EQ × 5</div>
       <p>Inside F sits the record R(7+8=15) = ρ¹(7) × PLUS × ρ²(8) × EQ × ρ³(1) × 5. All the known pieces cancel (x × x = 0) and only the missing piece is left:</p>

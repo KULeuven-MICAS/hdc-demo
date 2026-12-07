@@ -79,13 +79,6 @@
     tile(cb, "PLUS (+)", state.PLUS);
     tile(cb, "EQ (=)", state.EQ);
 
-    const sd = clear("slotdemo");
-    tile(sd, "7", state.digit[7]);
-    op(sd, "→");
-    tile(sd, "ρ¹(7) as a", state.piece.a[7]);
-    tile(sd, "ρ²(7) as b", state.piece.b[7]);
-    tile(sd, "ρ³(7) as tens", state.piece.t[7]);
-
     clear("memF");
     renderRecord(FACTS.find((f) => f.a === 7 && f.b === 8));
   }
