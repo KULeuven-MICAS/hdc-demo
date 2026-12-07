@@ -54,7 +54,19 @@
       <h2><span class="num">2</span>Encode a letter into one HV</h2>
       <p>The item memory holds two VALUE vectors (white pixel, black pixel) and 35 POSITION vectors, one per pixel. Each pixel binds its value to its position; then all 35 are bundled.</p>
       <div class="formula" id="encFormula"></div>
-      <div id="encoding"></div>
+      <div class="encode">
+        <div>
+          <p class="note" style="margin-top:0"><strong>Tap a pixel</strong> to see how it is encoded.</p>
+          <div id="encGrid" class="pixgrid mid"></div>
+          <p class="note" id="encPixel"></p>
+        </div>
+        <div>
+          <div id="encoding"></div>
+          <p style="margin:14px 0 4px"><strong>Bundle all 35 pixel vectors</strong> (one thin row each; tap a row to select its pixel):</p>
+          <div id="stack" class="stack"></div>
+          <div id="letterHV"></div>
+        </div>
+      </div>
       <p class="note">Bundling: a bit of the letter HV is 1 when at least 17 of the 35 pixel vectors have a 1 there (as in hypercorex).</p>
     </section>
 

@@ -11,7 +11,8 @@
   const IMGS = window.CHAR_DATA.map((s) => [...s].map(Number));
 
   const $ = (id) => document.getElementById(id);
-  const state = { seed: 2026, sel: 0, img: IMGS[0].slice(), own: false };
+  const firstBlack = (img) => Math.max(0, img.indexOf(1));
+  const state = { seed: 2026, sel: 0, img: IMGS[0].slice(), own: false, pix: firstBlack(IMGS[0]) };
 
   /* ---------- HDC part ---------- */
   function buildItemMemory() {
@@ -39,9 +40,9 @@
   }
 
   /* ---------- drawing ---------- */
-  function hvRow(parent, label, v, result) {
+  function hvRow(parent, label, v, result, cls) {
     const row = document.createElement("div");
-    row.className = "hvrow";
+    row.className = "hvrow" + (cls ? " " + cls : "");
     row.innerHTML = `<div class="lab">${label}</div><div></div>`;
     parent.appendChild(row);
     HDC.drawStrip(row.children[1], v, nshow(), result);
@@ -62,7 +63,7 @@
     el.innerHTML = "";
     img.forEach((p, i) => {
       const c = document.createElement(opts.clickable ? "button" : "i");
-      c.className = (p ? "on" : "") + (opts.orig && opts.orig[i] !== p ? " changed" : "");
+      c.className = (p ? "on" : "") + (opts.orig && opts.orig[i] !== p ? " changed" : "") + (opts.picked === i ? " picked" : "");
       if (opts.clickable) {
         c.type = "button";
         c.setAttribute("aria-label", `pixel row ${Math.floor(i / COLS) + 1}, column ${(i % COLS) + 1}`);
@@ -88,24 +89,36 @@
   }
 
   function renderEncoding() {
-    const c = state.sel, img = IMGS[c];
-    $("encFormula").textContent = `${LETTERS[c]} = bundle( VALUE[pixel 1] × POS 1, VALUE[pixel 2] × POS 2, …, VALUE[pixel 35] × POS 35 )`;
+    const c = state.sel, img = IMGS[c], k = state.pix;
+    const r = Math.floor(k / COLS) + 1, col = (k % COLS) + 1, val = img[k];
+    const vname = val ? "black" : "white";
+    $("encFormula").textContent =
+      `${LETTERS[c]} = bundle( VALUE[pixel 1] × POS 1, VALUE[pixel 2] × POS 2, …, VALUE[pixel 35] × POS 35 )`;
+
+    // the letter with the selected pixel
+    pixGrid($("encGrid"), img, { clickable: true, picked: k, onClick: (i) => { state.pix = i; renderEncoding(); } });
+    $("encPixel").innerHTML = `Pixel ${k + 1} (row ${r}, column ${col}) is <strong>${vname}</strong>.`;
+
+    // how that pixel is encoded
     const el = $("encoding");
     el.innerHTML = "";
-    hvRow(el, "VALUE white", state.VALUE[0]);
-    hvRow(el, "VALUE black", state.VALUE[1]);
-    hvRow(el, "POS 1", state.POS[0]);
-    hvRow(el, "POS 2", state.POS[1]);
-    dots(el);
-    hvRow(el, "POS 35", state.POS[34]);
+    hvRow(el, "VALUE white", state.VALUE[0], false, val === 0 ? "hl" : "dim");
+    hvRow(el, "VALUE black", state.VALUE[1], false, val === 1 ? "hl" : "dim");
+    hvRow(el, `POS ${k + 1}`, state.POS[k], false, "hl");
     rule(el);
-    const name = (i) => (img[i] ? "black" : "white");
-    hvRow(el, `${name(0)} × POS 1`, HDC.bind(state.VALUE[img[0]], state.POS[0]));
-    hvRow(el, `${name(1)} × POS 2`, HDC.bind(state.VALUE[img[1]], state.POS[1]));
-    dots(el);
-    hvRow(el, `${name(34)} × POS 35`, HDC.bind(state.VALUE[img[34]], state.POS[34]));
-    rule(el);
-    hvRow(el, `letter ${LETTERS[c]}`, state.AM[c], true);
+    hvRow(el, `${vname} × POS ${k + 1}`, HDC.bind(state.VALUE[val], state.POS[k]), false, "hl");
+
+    // all 35 bound pixel vectors, selected one highlighted, then the bundle
+    const st = $("stack");
+    st.innerHTML = "";
+    for (let i = 0; i < NPIX; i++) {
+      hvRow(st, `${i + 1} ${img[i] ? "■" : "□"}`, HDC.bind(state.VALUE[img[i]], state.POS[i]), false, i === k ? "hl" : "");
+      st.lastChild.addEventListener("click", () => { state.pix = i; renderEncoding(); });
+    }
+    const lv = $("letterHV");
+    lv.innerHTML = "";
+    rule(lv);
+    hvRow(lv, `letter ${LETTERS[c]}`, state.AM[c], true);
   }
 
   function renderAM() {
@@ -161,6 +174,7 @@
   function selectLetter(c) {
     state.sel = c;
     state.own = false;
+    state.pix = firstBlack(IMGS[c]);
     state.img = IMGS[c].slice();
     renderLetters();
     renderEncoding();

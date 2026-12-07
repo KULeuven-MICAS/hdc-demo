@@ -180,3 +180,18 @@ section.intro li { margin: 4px 0; font-weight: 600; }
 .play { display: grid; grid-template-columns: minmax(0, 250px) 1fr; gap: 24px; align-items: start; }
 @media (max-width: 700px) { .play { grid-template-columns: 1fr; } }
 .play .hvrow { grid-template-columns: 6em 1fr; }
+
+/* step 2 of character recognition: pixel -> encoding */
+.encode { display: grid; grid-template-columns: minmax(0, 180px) 1fr; gap: 24px; align-items: start; }
+@media (max-width: 700px) { .encode { grid-template-columns: 1fr; } }
+.pixgrid.mid { width: min(170px, 50vw); gap: 3px; }
+.pixgrid.mid > button { cursor: pointer; border-radius: 4px; border: 3px solid transparent; }
+.pixgrid > button.picked { border-color: var(--pri); box-shadow: 0 0 0 2px var(--white) inset; }
+.hvrow.hl .lab { color: var(--pri); }
+.hvrow.hl > div:last-child { outline: 3px solid var(--pri); outline-offset: 2px; border-radius: 3px; }
+.hvrow.dim > div:last-child { opacity: 0.3; }
+.stack .hvrow { margin: 1px 0; cursor: pointer; }
+.stack .hvrow .lab { font-size: 0.72rem; }
+.stack .strip { gap: 1px; }
+.stack .strip i { aspect-ratio: auto; height: 7px; border-radius: 1px; }
+.stack .hvrow.hl > div:last-child { outline-width: 2px; outline-offset: 1px; }
