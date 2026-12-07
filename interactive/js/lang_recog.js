@@ -140,8 +140,9 @@
     const el = $("compare");
     el.innerHTML = "";
     if (!S.step) { $("answer").textContent = "Pick or type a sentence first."; return; }
-    const res = AM.map((v, li) => ({ li, d: HDC.hamming(sent, v) / D })).sort((a, b) => a.d - b.d);
-    const best = res[0].li;
+    const res = AM.map((v, li) => ({ li, d: HDC.hamming(sent, v) / D }))
+      .sort((a, b) => M.langs[a.li].name.localeCompare(M.langs[b.li].name));     // fixed, alphabetical
+    const best = res.reduce((x, y) => (y.d < x.d ? y : x)).li;
     const Z0 = 0.35, Z1 = 0.52;                       // zoomed axis
     const pos = (d) => Math.max(0, Math.min(100, ((d - Z0) / (Z1 - Z0)) * 100));
     for (const { li, d } of res) {
