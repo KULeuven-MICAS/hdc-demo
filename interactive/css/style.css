@@ -158,3 +158,8 @@ nav.tabs span { opacity: 0.55; }
 .presets { display: flex; flex-wrap: wrap; gap: 8px; }
 .presets button { padding: 6px 12px; font-size: 0.95rem; }
 .slotkey { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+
+/* short introduction before step 1 */
+section.intro { background: var(--tint); box-shadow: none; }
+section.intro ul { margin: 0; padding-left: 1.2em; }
+section.intro li { margin: 4px 0; font-weight: 600; }
