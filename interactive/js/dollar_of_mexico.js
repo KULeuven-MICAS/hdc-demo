@@ -87,7 +87,10 @@
 
     const q = $("query").value;
     const res = HDC.bind(state.item[q], F);
-    $("queryFormula").textContent = `${q} × F  →  closest item?`;
+    $("queryFormula").innerHTML =
+      `${q} × F = ${q} × USA × MEX<br>` +
+      `= ${q} × (NAME×USA + CAPITAL×WDC + CURRENCY×DOL) × (NAME×MEX + CAPITAL×MXC + CURRENCY×PES)<br>` +
+      `→ which item in memory is closest?`;
     $("queryVec").innerHTML = "";
     hvRow($("queryVec"), `${q} × F`, res, true);
 
