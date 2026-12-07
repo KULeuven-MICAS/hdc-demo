@@ -21,3 +21,18 @@ tens digits all reuse the same digit vectors. Many records unbind to an exact co
 for the wrong question, e.g. `a × a = 0`, so every double (1+1, 2+2, ...) has the same key.
 `slots` removes all of these exact aliases; what remains is ordinary bundling noise, which
 falls with D. With only 25 facts (a, b in 0..4), `slots` is 100% correct already at D = 1,024.
+
+## addition_missing.py: fill in any missing digit
+
+Same `slots` encoding. Each record is one XOR product, so any slot can be recovered from the
+others: `unknown = rho^-k(F xor known slots)`, then cleanup against the digits 0..9.
+
+| D | a missing (? + 8 = 15) | b missing | tens missing (7 + 8 = ?5) | units missing |
+|---|---|---|---|---|
+| 1,024 | 82% | 83% | 84% | 81% |
+| 4,096 | 99.6% | 100% | 100% | 100% |
+| 10,000 | 100% | 100% | 100% | 100% |
+
+Two unknowns at once (`? + ? = 15`, D = 10,000): the closest operand pairs are exactly
+9+6, 6+9, 8+7, 7+8 (distances 0.45 to 0.47), and everything else is at about 0.49.
+The memory returns every fact that fits.
