@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Language recognition · HDC demo</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="back" href="../index.html">← all demos</a>
+    <nav class="tabs">
+      <a href="dollar_of_mexico.html">Dollar of Mexico</a>
+      <a href="hdc_addition.html">Addition</a>
+      <a href="char_recog.html">Characters</a>
+      <a href="lang_recog.html" class="active">Languages</a>
+      <span>Resonators</span>
+    </nav>
+    <h1>Language recognition</h1>
+    <p>Which of 21 European languages is this sentence in? HDC reads it four letters at a time.</p>
+  </header>
+
+  <main>
+    <div class="sticky">
+      <div class="controls">
+        <div class="control">
+          <label>Dimension D: <output>8,192</output></label>
+          <p class="note" style="margin:0">Strips show the first 32 bits of each HV (16 on phones). Dark = 1, light = 0.</p>
+        </div>
+        <div class="control">
+          <label>Pre-trained model</label>
+          <p class="note" style="margin:0" id="modelInfo"></p>
+        </div>
+      </div>
+    </div>
+
+    <section class="step intro">
+      <h2>What you will see</h2>
+      <ul>
+        <li>Every letter, and the space, is a random hypervector.</li>
+        <li>The sentence is read in overlapping groups of 4 letters (4-grams).</li>
+        <li>Each 4-gram shifts its letters by their position and binds them together.</li>
+        <li>All 4-grams are bundled into one sentence HV.</li>
+        <li>The sentence HV is compared with the 21 trained language HVs, and the closest one wins.</li>
+      </ul>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">1</span>Pick a test sentence or type your own</h2>
+      <div class="controls">
+        <div class="control">
+          <label for="lang">Test sentences in</label>
+          <select id="lang"></select>
+        </div>
+      </div>
+      <div id="samples" class="samples"></div>
+      <div class="control" style="margin-top:14px">
+        <label for="own">Or type your own sentence</label>
+        <textarea id="own" rows="2" maxlength="300" placeholder="e.g. ik ga morgen met de fiets naar het werk"></textarea>
+        <div class="presets" style="margin-top:8px">
+          <button type="button" id="useOwn">Encode my sentence</button>
+        </div>
+        <p class="note">Latin letters only, like the training data: accents and punctuation are removed (ä → ae, å → aa).</p>
+      </div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">2</span>The encoder, one 4-gram at a time</h2>
+      <p>The highlighted window is the current 4-gram. Each letter is shifted by its place in the window (ρ⁰, ρ¹, ρ², ρ³), then the four are bound with XOR (×).</p>
+      <div id="chips" class="chips"></div>
+      <div class="presets stepper">
+        <button type="button" class="secondary" id="back">◀ Back</button>
+        <button type="button" id="next">Next 4-gram ▶</button>
+        <button type="button" class="secondary" id="play">▶ Play</button>
+        <button type="button" class="secondary" id="end">Skip to end</button>
+      </div>
+      <p class="note" id="progress"></p>
+      <div id="gram" class="gram"></div>
+      <p style="margin:14px 0 4px"><strong>Bundle so far</strong>: add up the 4-grams, then threshold at half of their number.</p>
+      <div id="bundle"></div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">3</span>Compare with the 21 languages</h2>
+      <p>Hamming distance ÷ D between the sentence HV and each trained language HV, closest first (bars zoomed to 0.35–0.52; dashed line = 0.5, unrelated). It updates with every 4-gram you add.</p>
+      <div class="band answer" id="answer"></div>
+      <div id="compare" class="compare"></div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">4</span>Why does it work?</h2>
+      <p>Each language has its own favourite letter combinations: “the ” and “ing ” in English, “sch” and “ein” in German, “ij” in Dutch. A 4-gram HV is pseudo-orthogonal to every other 4-gram, so the bundle of a sentence is a fingerprint of which 4-grams it contains.</p>
+      <p>Training bundles 999 sentences per language into one HV: the profile of that language. A new sentence shares many 4-grams with its own language, so its HV sits closest to that profile.</p>
+      <p>Mistakes happen between languages that share most of their 4-grams, like Czech and Slovak or Danish and Swedish. Short sentences give fewer 4-grams and are harder.</p>
+    </section>
+  </main>
+
+  <footer>
+    Based on hypercorex hdc_exp/lang_recog.py · KU Leuven, MICAS ·
+    <a href="https://github.com/KULeuven-MICAS/hdc-demo">source on GitHub</a>
+  </footer>
+
+  <script src="../js/hdc.js"></script>
+  <script src="../js/lang_model.js"></script>
+  <script src="../js/lang_recog.js"></script>
+</body>
+</html>

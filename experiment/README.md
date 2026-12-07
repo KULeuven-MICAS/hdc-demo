@@ -49,3 +49,11 @@ KULeuven-MICAS/hypercorex, branch `hypercorex_v1`. Data: `interactive/data/chara
 | D = 1,024 | 100% | 98% | 98% | 92% | 94% | 86% | 73% |
 
 Closest classes: G/O, N/W, M/N, D/O, which differ by only 2 pixels in the images.
+
+## Language recognition (py/lang_train.py)
+
+Binary HDC, D = 8,192, letter 4-grams (rho^k shift per place, XOR bind), random item memory
+(seed 2026), 999 training sentences per language as in hypercorex `lang_recog.py`.
+Test accuracy: **96.4%** on 20,979 test sentences (21 languages); lowest are Czech (85.7%) and
+Slovak (86.1%), which are mostly confused with each other. Of the 105 demo sentences, 102 are
+correct (misses: Czech->Slovak, Slovak->Czech, Swedish->Danish).
