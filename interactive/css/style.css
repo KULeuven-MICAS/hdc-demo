@@ -1,0 +1,79 @@
+/* Shared style for the HDC interactive demos: same palette as the seminar deck, no grey text. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap");
+
+:root {
+  --ink: #15243B;      /* all text */
+  --bg: #F7F9FC;
+  --tint: #E6EEF8;     /* cards */
+  --pri: #1E5AA8;      /* HDC blue */
+  --navy: #0F2A4A;
+  --sky: #5B9BD5;
+  --pale: #A9C7EA;
+  --amber: #E39B2D;    /* "conventional / bad" only */
+  --white: #FFFFFF;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+}
+
+header.top {
+  background: var(--navy);
+  color: var(--white);
+  padding: 22px 20px 26px;
+}
+header.top h1 { margin: 0 0 6px; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.01em; }
+header.top p { margin: 0; font-size: 1rem; color: var(--white); }
+header.top a { color: var(--white); }
+
+main { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+
+h2 { font-size: 1.25rem; font-weight: 800; margin: 28px 0 10px; }
+
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+.card {
+  background: var(--tint);
+  border-radius: var(--radius);
+  padding: 18px;
+  color: var(--ink);
+  text-decoration: none;
+  display: block;
+}
+a.card:hover, a.card:focus { outline: 3px solid var(--pri); }
+.card h3 { margin: 0 0 6px; font-size: 1.1rem; font-weight: 700; }
+.card p { margin: 0; }
+.card .num {
+  display: inline-grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--pri); color: var(--white); font-weight: 800; margin-bottom: 10px;
+}
+.card.soon { opacity: 1; }
+.card .badge {
+  display: inline-block; margin-top: 10px; padding: 2px 10px; border-radius: 999px;
+  background: var(--white); color: var(--navy); font-size: 0.85rem; font-weight: 700;
+}
+
+.band {
+  background: var(--pri); color: var(--white);
+  border-radius: var(--radius); padding: 14px 18px; font-weight: 600;
+}
+
+button, select, input[type="range"] { font: inherit; }
+button {
+  background: var(--pri); color: var(--white); border: 0; border-radius: 10px;
+  padding: 10px 16px; font-weight: 700; cursor: pointer;
+}
+button.secondary { background: var(--white); color: var(--pri); border: 2px solid var(--pri); }
+
+footer { text-align: center; padding: 24px 16px 40px; font-size: 0.9rem; }
+footer a { color: var(--pri); }
