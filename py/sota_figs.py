@@ -301,7 +301,8 @@ def sparse_wide():
     """Dense vs. sparse HV strip with density / switching labels (slide-width version)."""
     rr = random.Random(5)
     n, cw, rh, pitch = 40, 0.16, 0.26, 0.38
-    dense = [rr.randint(0, 1) for _ in range(n)]
+    dense = [1] * (n // 2) + [0] * (n // 2)
+    rr.shuffle(dense)
     sp = [0] * n
     sp[23] = 1
     lw_, rw = 0.85, 2.7
