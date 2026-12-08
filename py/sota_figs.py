@@ -297,11 +297,32 @@ def sparse():
     return w, h
 
 
+def sparse_wide():
+    """Dense vs. sparse HV strip with density / switching labels (slide-width version)."""
+    rr = random.Random(5)
+    n, cw, rh, pitch = 40, 0.16, 0.26, 0.38
+    dense = [rr.randint(0, 1) for _ in range(n)]
+    sp = [0] * n
+    sp[23] = 1
+    lw_, rw = 0.85, 2.7
+    w, h = lw_ + n * cw + rw, 0.06 + pitch + rh + 0.06
+    f, ax = fig(w, h)
+    for k, (name, bits, col, note) in enumerate([("dense", dense, PRI, "≈50% ones · 50% switching"),
+                                                  ("sparse", sp, NAVY, "≈1% ones · ≈2% switching")]):
+        y = 0.06 + k * pitch
+        lab(ax, lw_ - 0.12, y, name, 12)
+        cells(ax, lw_, y, bits, on=col, cw=cw, rh=rh)
+        ax.text(lw_ + n * cw + 0.15, y + rh / 2, note, ha="left", va="center", fontsize=12,
+                color=INK, fontweight="bold" if k else "normal")
+    save(f, "sota_sparse_wide.png")
+    return w, h
+
+
 if __name__ == "__main__":
     sizes = {}
     for fn, name in [(gap_map, "sota_gap.png"), (noise, "sota_noise.png"), (materialize, "sota_mat.png"),
                      (simmanip, "sota_simman.png"), (ca90, "sota_ca90.png"), (ca90_area, "sota_ca90_area.png"), (ca90_eq, "sota_ca90_eq.png"),
-                     (utilization, "sota_util.png"), (crossbar, "sota_xbar.png"), (sparse, "sota_sparse.png")]:
+                     (utilization, "sota_util.png"), (crossbar, "sota_xbar.png"), (sparse, "sota_sparse.png"), (sparse_wide, "sota_sparse_wide.png")]:
         sizes[name] = fn()
     for k, (w, h) in sizes.items():
         print(f'"{k}": ({w:.3f}, {h:.3f}),')
