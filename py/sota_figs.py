@@ -182,6 +182,39 @@ def ca90_area():
     return w, h
 
 
+def ca90_eq():
+    """Rule 90 as one step: shift right, shift left, XOR (Menon et al. 2022, Fig. 1)."""
+    from matplotlib.patches import Rectangle
+    n, cw, rh, pitch = 16, 0.2, 0.3, 0.5
+    rr = random.Random(11)
+    v = [rr.randint(0, 1) for _ in range(n)]
+    right, left = rot(v, 1), rot(v, -1)
+    nxt = [a ^ b for a, b in zip(right, left)]
+    lw_, top = 1.45, 0.62
+    w, h = lw_ + n * cw + 0.1, top + 3 * pitch + rh + 0.3
+    f, ax = fig(w, h)
+    ax.text(lw_ + n * cw / 2, 0.24, r"$v_{t+1} \;=\; \rho(v_t) \;\oplus\; \rho^{-1}(v_t)$",
+            ha="center", va="center", fontsize=17, color=INK)
+    rows = [(r"$v_t$", v, NAVY, ""), (r"$\rho(v_t)$", right, PRI, "shift →"),
+            (r"$\rho^{-1}(v_t)$", left, PRI, "shift ←"), (r"$v_{t+1}$", nxt, PRI, "")]
+    i0 = 6
+    for k, (t, bits, col, note) in enumerate(rows):
+        y = top + k * pitch + (0.18 if k == 3 else 0)
+        ax.text(lw_ - 0.12, y + rh / 2 - (0.06 if note else 0), t, ha="right", va="center", fontsize=14, color=INK)
+        if note:
+            ax.text(lw_ - 0.12, y + rh / 2 + 0.17, note, ha="right", va="center", fontsize=9, color=INK)
+        cells(ax, lw_, y, bits, on=col, cw=cw, rh=rh)
+        marks = [i0 - 1, i0 + 1] if k == 0 else [i0]
+        for m in marks:
+            ax.add_patch(Rectangle((lw_ + m * cw - 0.005, y - 0.035), cw + 0.01, rh + 0.07, fill=False,
+                                   edgecolor=NAVY, linewidth=2.0, linestyle="--" if k == 0 else "-"))
+    yl = top + 3 * pitch + 0.04
+    ax.plot([lw_, lw_ + n * cw], [yl, yl], color=INK, lw=1.2)
+    ax.text(lw_ - 0.12, yl, r"$\oplus$", ha="right", va="center", fontsize=14, color=INK)
+    save(f, "sota_ca90_eq.png")
+    return w, h
+
+
 # ---------- 5. HDStream: compute utilisation ----------
 def utilization():
     wl = ["DNA", "EMG", "UCIHAR", "LANG", "DIGIT", "ISOLET"]          # Antonio et al. 2026, Fig. 8
@@ -267,7 +300,7 @@ def sparse():
 if __name__ == "__main__":
     sizes = {}
     for fn, name in [(gap_map, "sota_gap.png"), (noise, "sota_noise.png"), (materialize, "sota_mat.png"),
-                     (simmanip, "sota_simman.png"), (ca90, "sota_ca90.png"), (ca90_area, "sota_ca90_area.png"),
+                     (simmanip, "sota_simman.png"), (ca90, "sota_ca90.png"), (ca90_area, "sota_ca90_area.png"), (ca90_eq, "sota_ca90_eq.png"),
                      (utilization, "sota_util.png"), (crossbar, "sota_xbar.png"), (sparse, "sota_sparse.png")]:
         sizes[name] = fn()
     for k, (w, h) in sizes.items():
