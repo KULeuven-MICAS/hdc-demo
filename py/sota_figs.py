@@ -58,7 +58,7 @@ def gap_map():
     ax.add_patch(Ellipse((2.5, 2.3), 4.0, 2.8, facecolor="#CFDDF0", edgecolor="none"))
     ax.text(7.2, 9.35, "Programmable", ha="center", fontsize=11, fontweight="bold", color=NAVY)
     ax.text(2.2, 3.95, "Encoding-specific", ha="center", fontsize=11, fontweight="bold", color=NAVY)
-    for (x, y, t) in [(6.0, 7.6, "Datta '19"), (8.3, 8.2, "Eggimann '21"), (7.4, 6.6, "HDBinaryCore '23")]:
+    for (x, y, t) in [(6.0, 7.6, "Datta '19"), (8.3, 8.2, "Eggimann '21"), (7.4, 6.6, "HDBinaryCore '24")]:
         ax.plot(x, y, "o", ms=6, color=PRI)
         ax.text(x, y - 0.55, t, ha="center", fontsize=8.5, color=INK)
     for (x, y, t) in [(1.6, 2.4, "Menon '22"), (3.3, 1.6, "Sparse '26")]:
