@@ -12,6 +12,8 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Rectangle
 
 INK, PRI, PALE, NAVY, RES_OFF = "#15243B", "#1E5AA8", "#A9C7EA", "#0F2A4A", "#CFDDF0"
+# "0" bits: white cells with a mid-blue outline, so they stand out on the light-blue (#E6EEF8) slide cards
+OFF, OFF_EDGE, OFF_LW = "#FFFFFF", "#6F98CC", 0.9
 IMG = Path(__file__).resolve().parent.parent / "img"
 ROOT = Path(__file__).resolve().parent.parent
 R = random.Random(11)
@@ -32,9 +34,10 @@ def fig(w, h):
 
 def strip(ax, x, y, bits, result=False):
     for i, b in enumerate(bits):
-        fill = (NAVY if b else RES_OFF) if result else (PRI if b else PALE)
+        on = NAVY if result else PRI
         ax.add_patch(FancyBboxPatch((x + i * CW + GAP / 2, y), CW - GAP, RH,
-                                    boxstyle="round,pad=0,rounding_size=0.02", linewidth=0, facecolor=fill))
+                                    boxstyle="round,pad=0,rounding_size=0.02",
+                                    linewidth=0 if b else OFF_LW, edgecolor=OFF_EDGE, facecolor=on if b else OFF))
 
 
 def label(ax, x, y, t, size=12):
@@ -99,7 +102,8 @@ if __name__ == "__main__":
     f, ax = fig(5 * px + 0.04, 7 * px + 0.04)
     for i, bit in enumerate(A):
         ax.add_patch(FancyBboxPatch((0.02 + (i % 5) * px + 0.01, 0.02 + (i // 5) * px + 0.01), px - 0.02, px - 0.02,
-                                    boxstyle="round,pad=0,rounding_size=0.015", linewidth=0, facecolor=NAVY if bit else PALE))
+                                    boxstyle="round,pad=0,rounding_size=0.015", linewidth=0 if bit else OFF_LW, edgecolor=OFF_EDGE,
+                                    facecolor=NAVY if bit else OFF))
     save(f, "hw_letter_A.png")
     sizes["hw_letter_A.png"] = (5 * px + 0.04, 7 * px + 0.04)
     for k, (w, h) in sizes.items():
