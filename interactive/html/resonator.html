@@ -35,14 +35,11 @@
     </div>
 
     <section class="step intro">
-      <h2>What you will see</h2>
-      <ul>
-        <li>An object is a colour × a digit × a row × a column, bound into one vector.</li>
-        <li>A scene with up to 3 objects is the sum of their vectors: one vector for the whole picture.</li>
-        <li>Reading it back means <em>factoring</em> that vector: which colour, digit, row and column?</li>
-        <li>The resonator guesses all four factors at once and refines them until they agree.</li>
-        <li>Each found object is subtracted (“explained away”) and the search starts again.</li>
-      </ul>
+      <h2>What this demo teaches</h2>
+      <p><strong>A whole scene fits in one vector, and a resonator network reads it back.</strong> Each object binds four factors, and the scene bundles its objects:</p>
+      <div class="formula">s = Σ colour × digit × row × column</div>
+      <p>Trying all 630 combinations one by one is slow. The resonator guesses every factor at once, and each better guess cleans up the others:</p>
+      <div class="formula">colour ← sign( C Cᵀ ( s × digit-guess × row-guess × column-guess ) )</div>
       <p class="note" style="margin:8px 0 0">This demo uses bipolar vectors (MAP), as in the paper. It is the same algebra as the binary demos: 0 ↔ +1, 1 ↔ −1, and XOR becomes multiplication.</p>
     </section>
 

@@ -35,14 +35,12 @@
     </div>
 
     <section class="step intro">
-      <h2>What you will see</h2>
-      <ul>
-        <li>Every digit and symbol is a random hypervector.</li>
-        <li>Each fact, like 7 + 8 = 15, is bound into one record.</li>
-        <li>All 100 facts from 0 + 0 to 9 + 9 are bundled into one memory, F.</li>
-        <li>Hide any digit with “?”, and F fills it in.</li>
-        <li>Hide two digits, and every fact that fits stands out.</li>
-      </ul>
+      <h2>What this demo teaches</h2>
+      <p><strong>One hypervector can store many facts.</strong> Each sum is bound into one record R, and all 100 records are bundled into one memory F.</p>
+      <div class="formula">F = R(0+0=0) + R(0+1=1) + … + R(9+9=18)</div>
+      <p>To recall, XOR F with the pieces you know. They cancel (x × x = 0), and the missing piece is left:</p>
+      <div class="formula">F × (known pieces) ≈ missing piece</div>
+      <p class="note" style="margin:4px 0 0">It remembers the table, like a child does. It does not calculate.</p>
     </section>
 
     <section class="step">

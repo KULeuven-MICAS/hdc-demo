@@ -35,13 +35,11 @@
     </div>
 
     <section class="step intro">
-      <h2>What you will see</h2>
-      <ul>
-        <li>Each letter is a 7 × 5 image: 35 black-or-white pixels.</li>
-        <li>Each pixel is bound to its position, and the 35 pixels are bundled into one HV.</li>
-        <li>Training is just encoding each of the 26 letters once: it takes milliseconds.</li>
-        <li>Flip pixels or draw your own letter, and see which letter it is closest to.</li>
-      </ul>
+      <h2>What this demo teaches</h2>
+      <p><strong>Similar inputs give similar hypervectors.</strong> Each pixel is bound to its position, and the 35 pixels are bundled into one letter HV.</p>
+      <div class="formula">letter = Σᵢ VALUEᵢ × POSᵢ   (i = 1 … 35)</div>
+      <p>Letters that share most pixels share most of their HV. Training is storing one HV per letter; recognising is finding the closest one:</p>
+      <div class="formula">answer = argmin over letters of Hamming(query, letter)</div>
     </section>
 
     <section class="step">

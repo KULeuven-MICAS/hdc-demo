@@ -35,14 +35,11 @@
     </div>
 
     <section class="step intro">
-      <h2>What you will see</h2>
-      <ul>
-        <li>Every letter, and the space, is a random hypervector.</li>
-        <li>The sentence is read in overlapping groups of 4 letters (4-grams).</li>
-        <li>Each 4-gram shifts its letters by their position and binds them together.</li>
-        <li>All 4-grams are bundled into one sentence HV.</li>
-        <li>The sentence HV is compared with the 21 trained language HVs, and the closest one wins.</li>
-      </ul>
+      <h2>What this demo teaches</h2>
+      <p><strong>Training is just bundling.</strong> A sentence is read 4 letters at a time. Each letter is shifted by its place (ρ) and the four are bound into one 4-gram HV:</p>
+      <div class="formula">“the␣” = ρ⁰(t) × ρ¹(h) × ρ²(e) × ρ³(␣)</div>
+      <p>Bundling all 4-grams of many sentences gives a language profile. A new sentence lands closest to the profile of its own language:</p>
+      <div class="formula">English = Σ 4-grams of English text</div>
     </section>
 
     <section class="step">

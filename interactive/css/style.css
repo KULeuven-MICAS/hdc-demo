@@ -163,6 +163,8 @@ nav.tabs span { opacity: 0.55; }
 section.intro { background: var(--tint); box-shadow: none; }
 section.intro ul { margin: 0; padding-left: 1.2em; }
 section.intro li { margin: 4px 0; font-weight: 600; }
+section.intro p { margin: 6px 0; }
+section.intro .formula { background: var(--white); }
 
 /* 7 x 5 pixel letters */
 .pixgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
