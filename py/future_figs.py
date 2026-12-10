@@ -104,3 +104,79 @@ def mimo_acc():
 if __name__ == "__main__":
     for fn in (nvsa_time, lvrf_acc, mimo_acc):
         print(fn.__name__, fn())
+
+
+# ---------- Raven's progressive matrix exercise ----------
+from matplotlib.patches import Rectangle, Circle, RegularPolygon, FancyBboxPatch
+
+RV_FILL = {"W": "#FFFFFF", "P": PALE, "N": "#0F2A4A"}
+# rows: shape constant; columns: count 1-2-3; colour: distribute three
+RV_GRID = [[("circle", 1, "W"), ("circle", 2, "P"), ("circle", 3, "N")],
+           [("triangle", 1, "P"), ("triangle", 2, "N"), ("triangle", 3, "W")],
+           [("square", 1, "N"), ("square", 2, "W"), ("square", 3, "P")]]
+RV_CANDS = [("square", 3, "N"), ("square", 2, "P"), ("square", 3, "P"),
+            ("triangle", 3, "P"), ("square", 3, "W"), ("circle", 3, "P")]   # C is correct
+
+
+def rv_panel(ax, x, y, s, item, edge=INK, lw=1.2, frame_fill="white"):
+    ax.add_patch(Rectangle((x, y), s, s, facecolor=frame_fill, edgecolor=edge, linewidth=lw, zorder=1))
+    if item is None:
+        ax.text(x + s / 2, y + s / 2, "?", ha="center", va="center", fontsize=28, color=PRI, fontweight="bold")
+        return
+    shape, n, c = item
+    r = s * 0.095
+    xs = [x + s * (i + 1) / (n + 1) for i in range(n)]
+    for cx in xs:
+        cy = y + s / 2
+        kw = dict(facecolor=RV_FILL[c], edgecolor=INK, linewidth=1.1, zorder=2)
+        if shape == "circle":
+            ax.add_patch(Circle((cx, cy), r, **kw))
+        elif shape == "triangle":
+            ax.add_patch(RegularPolygon((cx, cy - r * 0.15), 3, radius=r * 1.25, **kw))
+        else:
+            ax.add_patch(Rectangle((cx - r * 0.9, cy - r * 0.9), r * 1.8, r * 1.8, **kw))
+
+
+def rv_grid(ax, x0, y0, s, g, answer=None, hl=False):
+    for i in range(3):
+        for j in range(3):
+            item = RV_GRID[i][j] if (i, j) != (2, 2) else answer
+            x, y = x0 + j * (s + g), y0 + (2 - i) * (s + g)
+            last = (i, j) == (2, 2)
+            rv_panel(ax, x, y, s, item, edge=PRI if (last and hl) else INK, lw=2.6 if (last and hl) else 1.2,
+                     frame_fill="#E6EEF8" if (last and not hl) else "white")
+
+
+def rv_axes(w, h):
+    f = plt.figure(figsize=(w, h), dpi=300)
+    ax = f.add_axes([0, 0, 1, 1]); ax.set_xlim(0, w); ax.set_ylim(0, h); ax.axis("off")
+    return f, ax
+
+
+def raven_q():
+    """Question: 3x3 matrix with the last panel missing, plus six answer options."""
+    w, h, s, g = 9.0, 3.3, 0.98, 0.08
+    f, ax = rv_axes(w, h)
+    rv_grid(ax, 0.05, 0.05, s, g)
+    cs, cg, x0 = 0.98, 0.32, 4.1
+    for k, item in enumerate(RV_CANDS):
+        r, c = divmod(k, 3)
+        x, y = x0 + c * (cs + cg), 0.05 + (1 - r) * (cs + 0.42)
+        rv_panel(ax, x, y, cs, item)
+        ax.text(x + cs / 2, y + cs + 0.06, "ABCDEF"[k], ha="center", va="bottom", fontsize=13, color=INK, fontweight="bold")
+    ax.plot([3.55, 3.55], [0.15, h - 0.15], color=PALE, lw=1.5)
+    f.savefig(IMG / "fut_raven_q.png", dpi=300, transparent=True); plt.close(f)
+    return w, h
+
+
+def raven_a():
+    """Answer: completed matrix, last panel highlighted."""
+    w, h, s, g = 3.3, 3.3, 0.98, 0.08
+    f, ax = rv_axes(w, h)
+    rv_grid(ax, 0.05, 0.05, s, g, answer=RV_CANDS[2], hl=True)
+    f.savefig(IMG / "fut_raven_a.png", dpi=300, transparent=True); plt.close(f)
+    return w, h
+
+
+if __name__ == "__main__":
+    print(raven_q(), raven_a())
