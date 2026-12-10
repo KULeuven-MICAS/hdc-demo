@@ -44,9 +44,11 @@
     <section class="step intro">
       <h2>What this demo teaches</h2>
       <p><strong>Binding (×) and bundling (+) build records, and a record can answer questions.</strong> Each fact is a role bound to a value, and a country is the bundle of its facts. Binding two records gives a mapping F between them.</p>
-      <div class="formula">USA = NAME×USA + CAPITAL×WDC + CURRENCY×DOL</div>
-      <p>XOR undoes itself (x × x = 0), so asking with DOL cancels the dollar and leaves its partner:</p>
-      <div class="formula">DOL × F ≈ PES</div>
+      <div class="formula">USA = NAME×USA + CAPITAL×WDC + CURRENCY×DOL</div><br>
+      <div class="formula">MEX = NAME×MEX + CAPITAL×MXC + CURRENCY×PES</div><br>
+      <div class="formula">F = USA × MEX</div>
+      <p>XOR undoes itself (x × x = 0). F contains CURRENCY×DOL × CURRENCY×PES, so asking with DOL cancels the dollar and the role, and leaves its partner:</p>
+      <div class="formula">DOL × F ≈ DOL × (CURRENCY×DOL) × (CURRENCY×PES) = PES</div>
       <p class="note" style="margin:4px 0 0">Reasoning by analogy, with no training at all.</p>
     </section>
 
