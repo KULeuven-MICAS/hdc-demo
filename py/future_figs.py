@@ -283,3 +283,128 @@ def res_trace():
 
 if __name__ == "__main__":
     print(res_concept(), res_eq(), res_trace())
+
+
+# ---------- Resonator worked example ----------
+def _pm_row(ax, x, y, v, cw, rh, hl=False):
+    for k, b in enumerate(v):
+        pos = b > 0
+        ax.add_patch(Rectangle((x + k * cw, y), cw, rh, facecolor=PRI if pos else "white", edgecolor=PALE, lw=0.6))
+        ax.text(x + k * cw + cw / 2, y + rh / 2, "+" if pos else "−", ha="center", va="center", fontsize=10,
+                color="white" if pos else INK, fontweight="bold")
+    if hl:
+        ax.add_patch(Rectangle((x - 0.03, y - 0.03), len(v) * cw + 0.06, rh + 0.06, fill=False, edgecolor=NAVY, lw=2.2))
+
+
+TOY = np.random.default_rng(7).choice([-1, 1], size=(4, 16))
+TOY_NAMES = [r"colour: blue  $c$", r"digit: 7  $d$", r"row: 1  $r$", r"column: 3  $k$"]
+
+
+def res_bind():
+    """Toy D = 16: one object = c * d * r * k, element by element."""
+    w, h = 8.0, 2.75
+    f, ax = rv_axes(w, h)
+    cw, rh, x0, pitch = 0.32, 0.3, 2.3, 0.42
+    s = TOY.prod(0)
+    for i, (v, n) in enumerate(zip(TOY, TOY_NAMES)):
+        y = h - 0.4 - i * pitch
+        ax.text(x0 - 0.15, y + rh / 2, n, ha="right", va="center", fontsize=11, color=INK)
+        _pm_row(ax, x0, y, v, cw, rh)
+        if i:
+            ax.text(x0 + 16 * cw + 0.22, y + rh / 2 + pitch / 2, r"$\odot$", ha="center", va="center", fontsize=13, color=INK)
+    y = h - 0.4 - 4 * pitch - 0.12
+    ax.plot([x0, x0 + 16 * cw], [y + rh + 0.07, y + rh + 0.07], color=INK, lw=1.2)
+    ax.text(x0 - 0.15, y + rh / 2, r"object  $s$", ha="right", va="center", fontsize=11, color=INK, fontweight="bold")
+    _pm_row(ax, x0, y, s, cw, rh, hl=True)
+    f.savefig(IMG / "fut_res_bind.png", dpi=300, transparent=True); plt.close(f)
+    return w, h
+
+
+def res_unbind():
+    """Toy D = 16: multiply s by the right digit, row and column; the colour is left over."""
+    w, h = 8.0, 2.75
+    f, ax = rv_axes(w, h)
+    cw, rh, x0, pitch = 0.32, 0.3, 2.3, 0.42
+    s = TOY.prod(0)
+    rows = [(r"object  $s$", s), (r"guess  $\hat d$ = 7", TOY[1]), (r"guess  $\hat r$ = 1", TOY[2]), (r"guess  $\hat k$ = 3", TOY[3])]
+    for i, (n, v) in enumerate(rows):
+        y = h - 0.4 - i * pitch
+        ax.text(x0 - 0.15, y + rh / 2, n, ha="right", va="center", fontsize=11, color=INK)
+        _pm_row(ax, x0, y, v, cw, rh)
+        if i:
+            ax.text(x0 + 16 * cw + 0.22, y + rh / 2 + pitch / 2, r"$\odot$", ha="center", va="center", fontsize=13, color=INK)
+    y = h - 0.4 - 4 * pitch - 0.12
+    ax.plot([x0, x0 + 16 * cw], [y + rh + 0.07, y + rh + 0.07], color=INK, lw=1.2)
+    ax.text(x0 - 0.15, y + rh / 2, r"$=$ colour blue  $c$", ha="right", va="center", fontsize=11, color=INK, fontweight="bold")
+    _pm_row(ax, x0, y, (s * TOY[1] * TOY[2] * TOY[3]), cw, rh, hl=True)
+    f.savefig(IMG / "fut_res_unbind.png", dpi=300, transparent=True); plt.close(f)
+    return w, h
+
+
+def _res_run(seed=2, iters=3):
+    import sys
+    sys.path.insert(0, str(IMG.parent / "experiment"))
+    from resonator_scene import make_codebooks, sgn
+    N, sizes = 1000, (7, 10, 3, 3)
+    rng = np.random.default_rng(seed)
+    books = make_codebooks(N, sizes, rng)
+    objs = set()
+    while len(objs) < 3:
+        objs.add(tuple(int(rng.integers(n)) for n in sizes))
+    vec = lambda o: np.prod([books[q][o[q]] for q in range(4)], axis=0)
+    s = np.sum([vec(o) for o in objs], axis=0)
+    est = [B.sum(0) for B in books]
+    hist = [B @ (s * np.prod(est[1:], axis=0)) for B in books[:1]]
+    sims = []
+    for it in range(iters + 1):
+        other = np.prod([est[g] for g in (1, 2, 3)], axis=0)
+        a = books[0] @ (s * other)          # similarity of the unbound colour estimate to each colour
+        sims.append(a / np.abs(a).max())
+        for q, B in enumerate(books):
+            o = np.prod([est[g] for g in range(4) if g != q], axis=0)
+            est[q] = sgn((B @ (s * o)) @ B)
+    final = int(np.argmax(books[0] @ est[0]))
+    return books, objs, s, sims, final
+
+
+def res_known():
+    """N = 1000, 3-object scene: unbinding with the right digit, row, column -> clean-up scores per colour."""
+    books, objs, s, _, _ = _res_run()
+    o = sorted(objs)[0]
+    other = np.prod([books[q][o[q]] for q in (1, 2, 3)], axis=0)
+    a = books[0] @ (s * other) / 1000
+    w, h = 2.9, 2.6
+    fg, ax = plt.subplots(figsize=(w, h), dpi=300)
+    fg.subplots_adjust(0.22, 0.12, 0.97, 0.88)
+    cols = [PRI if i == o[0] else PALE for i in range(7)]
+    ax.bar(range(7), a, color=cols)
+    ax.set_xticks(range(7)); ax.set_xticklabels([f"c{i + 1}" for i in range(7)], fontsize=8.5, color=INK)
+    ax.set_ylim(-0.2, 1.1); ax.axhline(0, color=INK, lw=0.6)
+    ax.set_ylabel("similarity", fontsize=9, color=INK)
+    ax.set_title("compare with every colour", fontsize=9, color=INK, pad=4)
+    style(ax)
+    fg.savefig(IMG / "fut_res_known.png", dpi=300, transparent=True); plt.close(fg)
+    return w, h
+
+
+def res_iter():
+    """N = 1000, 3-object scene: colour scores after unbinding with the current guesses, per iteration."""
+    books, objs, s, sims, final = _res_run()
+    w, h = 8.6, 2.0
+    fg, axs = plt.subplots(1, 4, figsize=(w, h), dpi=300, sharey=True)
+    fg.subplots_adjust(0.06, 0.2, 0.995, 0.84, wspace=0.12)
+    for it, ax in enumerate(axs):
+        a = sims[it]
+        ax.bar(range(7), a, color=[PRI if i == final else PALE for i in range(7)])
+        ax.axhline(0, color=INK, lw=0.6)
+        ax.set_xticks(range(7)); ax.set_xticklabels([f"c{i + 1}" for i in range(7)], fontsize=7.5, color=INK)
+        ax.set_title("start: all guesses superposed" if it == 0 else f"iteration {it}", fontsize=9, color=INK, pad=3)
+        style(ax)
+    axs[0].set_ylabel("colour score", fontsize=8.5, color=INK)
+    axs[0].set_ylim(-1.05, 1.1)
+    fg.savefig(IMG / "fut_res_iter.png", dpi=300, transparent=True); plt.close(fg)
+    return w, h, final, sorted(objs)
+
+
+if __name__ == "__main__":
+    print(res_bind(), res_unbind(), res_known(), res_iter())
