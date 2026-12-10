@@ -435,3 +435,40 @@ def res_eq_unbind():
 
 if __name__ == "__main__":
     print(res_eq_bind(), res_eq_unbind())
+
+
+def nvsa_acc():
+    """Hersche et al., Nat. Mach. Intell. 2023, Extended Tables II and III: average accuracy, RAVEN vs I-RAVEN.
+    NVSA = end-to-end trained; PrAE, MRNet, SCL are the paper's reproduced baselines."""
+    names = ["ResNet", "LEN", "CoPINet", "DCNet", "MRNet", "SCL", "PrAE", "NVSA"]
+    rav = [53.4, 78.3, 91.4, 93.6, 74.7, 87.2, 60.3, 87.7]
+    irv = [40.3, 41.4, 46.1, 49.4, 75.0, 84.3, 71.1, 88.1]
+    w, h = 4.8, 2.4
+    f, ax = plt.subplots(figsize=(w, h), dpi=300)
+    f.subplots_adjust(0.1, 0.2, 0.99, 0.88)
+    x = np.arange(len(names)); bw = 0.38
+    for i in x:
+        light, dark = (PALE, PRI) if names[i] == "NVSA" else (AMBER_L, AMBER)
+        ax.bar(i - bw / 2, rav[i], bw, color=light)
+        ax.bar(i + bw / 2, irv[i], bw, color=dark)
+    ax.axhline(84.4, color=INK, lw=0.8, ls=(0, (3, 2)))
+    ax.text(-0.45, 86.5, "human (RAVEN) 84.4", fontsize=7.5, color=INK, va="bottom")
+    i = len(names) - 1
+    ax.text(i, max(rav[i], irv[i]) + 2.5, "88.1", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=PRI)
+    for j in range(4):
+        ax.text(j + bw / 2, irv[j] + 1.5, f"{irv[j]:.0f}", ha="center", va="bottom", fontsize=7, color=INK)
+    ax.set_xticks(x); ax.set_xticklabels(names, fontsize=8, color=INK)
+    ax.set_ylim(0, 100); ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylabel("accuracy (%)", fontsize=8.5, color=INK)
+    ax.set_xlim(-0.6, len(names) - 0.4)
+    for a, b, t in [(0, 5, "deep neural networks"), (6, 7, "neuro-symbolic")]:
+        ax.annotate("", xy=(a - 0.4, -0.165), xytext=(b + 0.4, -0.165), xycoords=("data", "axes fraction"),
+                    arrowprops=dict(arrowstyle="-", color=INK, lw=0.8))
+        ax.text((a + b) / 2, -0.185, t, ha="center", va="top", fontsize=8, color=INK, transform=ax.get_xaxis_transform())
+    ax.set_title("light: RAVEN    dark: I-RAVEN (no answer shortcut)", fontsize=8.5, color=INK, loc="left", pad=6)
+    style(ax); ax.tick_params(labelsize=8)
+    f.savefig(IMG / "fut_nvsa_acc.png", dpi=300, transparent=True); plt.close(f)
+    return w, h
+
+
+if __name__ == "__main__":
+    print(nvsa_acc())
