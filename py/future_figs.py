@@ -408,3 +408,30 @@ def res_iter():
 
 if __name__ == "__main__":
     print(res_bind(), res_unbind(), res_known(), res_iter())
+
+
+def _eq_img(name, lines, w, h, fs=17):
+    """Equation lines rendered with mathtext, centred, on a transparent canvas."""
+    f, ax = rv_axes(w, h)
+    n = len(lines)
+    for i, ln in enumerate(lines):
+        ax.text(w / 2, h * (1 - (i + 0.5) / n), ln, ha="center", va="center", fontsize=fs, color=INK)
+    f.savefig(IMG / name, dpi=300, transparent=True); plt.close(f)
+    return w, h
+
+
+def res_eq_bind():
+    return _eq_img("fut_res_eq_bind.png", [
+        r"$s \;=\; c \odot d \odot r \odot k \qquad\qquad \frac{1}{D}\,s^{\top}c \;\approx\; \frac{1}{D}\,s^{\top}d \;\approx\; \dots \;\approx\; 0$"],
+        8.0, 0.55)
+
+
+def res_eq_unbind():
+    return _eq_img("fut_res_eq_unbind.png", [
+        r"$s \odot \hat{d} \odot \hat{r} \odot \hat{k} \;=\; c \odot (d \odot \hat{d}) \odot (r \odot \hat{r}) \odot (k \odot \hat{k}) \;=\; c \odot \mathbf{1} \odot \mathbf{1} \odot \mathbf{1} \;=\; c$",
+        r"$\mathrm{colour} \;=\; \mathrm{argmax}_{i}\; \frac{1}{D}\, c_i^{\top}\,(s \odot \hat{d} \odot \hat{r} \odot \hat{k})$"],
+        8.0, 1.05, fs=15)
+
+
+if __name__ == "__main__":
+    print(res_eq_bind(), res_eq_unbind())
