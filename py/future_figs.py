@@ -8,7 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from hw_figs import INK, PRI, PALE, IMG
+from hw_figs import INK, PRI, PALE, NAVY, IMG
 
 AMBER, AMBER_L = "#E39B2D", "#F2C98A"
 plt.rcParams.update({"font.family": "Inter"})
@@ -180,3 +180,106 @@ def raven_a():
 
 if __name__ == "__main__":
     print(raven_q(), raven_a())
+
+
+# ---------- Resonator network (Frady et al. 2020) ----------
+import numpy as np
+from matplotlib.patches import FancyArrowPatch
+SKY = "#5B9BD5"
+
+
+def res_concept():
+    """Scene -> one HV -> factor it back into colour, digit, row, column."""
+    w, h = 9.2, 2.7
+    f, ax = rv_axes(w, h)
+    # scene grid
+    s, x0, y0 = 0.62, 0.1, 0.32
+    objs = {(0, 2): ("7", NAVY), (1, 0): ("3", PRI), (2, 1): ("5", SKY)}
+    for i in range(3):
+        for j in range(3):
+            x, y = x0 + j * s, y0 + (2 - i) * s
+            ax.add_patch(Rectangle((x, y), s, s, facecolor="white", edgecolor=INK, lw=1.0))
+            if (i, j) in objs:
+                t, c = objs[(i, j)]
+                ax.text(x + s / 2, y + s / 2, t, ha="center", va="center", fontsize=22, fontweight="bold", color=c)
+    ax.text(x0 + 1.5 * s, 0.12, "a scene of 3 objects", ha="center", fontsize=10.5, color=INK)
+    # encode arrow
+    def arrow(xa, xb, y, label, sub):
+        ax.add_patch(FancyArrowPatch((xa, y), (xb, y), arrowstyle="-|>", mutation_scale=16, lw=1.6, color=PRI))
+        ax.text((xa + xb) / 2, y + 0.2, label, ha="center", fontsize=11, fontweight="bold", color=PRI)
+        ax.text((xa + xb) / 2, y - 0.3, sub, ha="center", fontsize=9.5, color=INK)
+    arrow(2.1, 3.35, 1.25, "encode", "bind, then bundle")
+    # HV strip
+    rng = np.random.default_rng(3)
+    bits = rng.integers(0, 2, 22)
+    cw = 0.09
+    for k, b in enumerate(bits):
+        ax.add_patch(Rectangle((3.5 + k * cw, 1.1), cw, 0.3, facecolor=PRI if b else "white", edgecolor=PALE, lw=0.5))
+    ax.text(3.5 + 11 * cw, 1.55, "one hypervector s", ha="center", fontsize=10.5, color=INK)
+    ax.text(3.5 + 11 * cw, 0.8, r"$s=\sum\, c \odot d \odot r \odot k$", ha="center", fontsize=12, color=INK)
+    arrow(5.6, 6.6, 1.25, "factor", "find c, d, r, k")
+    # codebooks
+    books = [("colour", 7), ("digit", 10), ("row", 3), ("column", 3)]
+    for m, (name, n) in enumerate(books):
+        x = 6.8 + m * 0.6
+        hgt = 0.13
+        top = 2.25
+        for q in range(n):
+            ax.add_patch(Rectangle((x, top - (q + 1) * hgt), 0.42, hgt * 0.8, facecolor=PALE, edgecolor="none"))
+        ax.text(x + 0.21, top + 0.08, f"{n}", ha="center", fontsize=10, color=INK, fontweight="bold")
+        ax.text(x + 0.21, 0.55, name, ha="center", fontsize=9.5, color=INK, rotation=0)
+    ax.text(6.8 + 1.15, 0.15, "7 × 10 × 3 × 3 = 630 combinations", ha="center", fontsize=10.5, color=INK)
+    f.savefig(IMG / "fut_res_concept.png", dpi=300, transparent=True); plt.close(f)
+    return w, h
+
+
+def res_eq():
+    """The resonator update for one factor."""
+    w, h = 5.4, 1.0
+    f, ax = rv_axes(w, h)
+    ax.text(w / 2, h / 2, r"$\hat{c}\;\leftarrow\;\mathrm{sign}\left(\,C\,C^{\top}\,(\,s\odot\hat{d}\odot\hat{r}\odot\hat{k}\,)\right)$",
+            ha="center", va="center", fontsize=22, color=INK)
+    f.savefig(IMG / "fut_res_eq.png", dpi=300, transparent=True); plt.close(f)
+    return w, h
+
+
+def res_trace():
+    """Similarity of each factor's guess to every codevector over the iterations (one 3-object scene, N = 1000)."""
+    import sys
+    sys.path.insert(0, str(IMG.parent / "experiment"))
+    from resonator_scene import make_codebooks, sgn
+    N, sizes, names = 1000, (7, 10, 3, 3), ["colour", "digit", "row", "column"]
+    rng = np.random.default_rng(2)
+    books = make_codebooks(N, sizes, rng)
+    objs = set()
+    while len(objs) < 3:
+        objs.add(tuple(int(rng.integers(n)) for n in sizes))
+    vec = lambda o: np.prod([books[q][o[q]] for q in range(4)], axis=0)
+    s = np.sum([vec(o) for o in objs], axis=0)
+    est = [B.sum(0) for B in books]
+    hist = [[B @ e / np.linalg.norm(e) / np.sqrt(N) for B, e in zip(books, est)]]
+    for it in range(4):
+        for q, B in enumerate(books):
+            other = np.prod([est[g] for g in range(4) if g != q], axis=0)
+            est[q] = sgn((B @ (s * other)) @ B)
+        hist.append([B @ e / N for B, e in zip(books, est)])
+    w, h = 4.3, 2.6
+    f, axs = plt.subplots(1, 4, figsize=(w, h), dpi=300, gridspec_kw={"height_ratios": [1], "width_ratios": [1] * 4})
+    f.subplots_adjust(0.04, 0.2, 0.99, 0.86, wspace=0.35)
+    from matplotlib.colors import LinearSegmentedColormap
+    cm = LinearSegmentedColormap.from_list("b", ["#FFFFFF", PALE, PRI, NAVY])
+    for q, ax in enumerate(axs):
+        M = np.array([hh[q] for hh in hist]).T
+        ax.imshow(np.clip(M, 0, 1), cmap=cm, vmin=0, vmax=1, aspect="auto")
+        ax.set_title(names[q], fontsize=9.5, color=INK, pad=3)
+        ax.set_xticks(range(len(hist))); ax.set_xticklabels([str(i) for i in range(len(hist))], fontsize=7.5, color=INK)
+        ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_color(PALE)
+    f.text(0.52, 0.04, "iteration  (0 = all codevectors superposed)", ha="center", fontsize=8.5, color=INK)
+    f.savefig(IMG / "fut_res_trace.png", dpi=300, transparent=True); plt.close(f)
+    return w, h
+
+
+if __name__ == "__main__":
+    print(res_concept(), res_eq(), res_trace())
